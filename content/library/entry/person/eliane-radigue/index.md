@@ -12,11 +12,15 @@ subjects: [time, perception]
 
 images:
   - file: "eliane-radigue.jpg"
-    alt: "A young Éliane Radigue seated beside her home studio, an ARP 2500 and reel-to-reel tape machines behind her"
+    alt: "Black-and-white photograph of Éliane Radigue, an older woman with short hair, crouching outdoors and smiling as she reaches out to a cat"
+    caption: "Éliane Radigue and her cat, 2014."
+    credit: "Delphine Migueres"
+    source: "https://commons.wikimedia.org/wiki/File:%C3%89liane_Radigue_and_Cat.jpg"
     role: portrait
+    anchor: Top
     rights:
-      status: unknown
-      note: "Photographer and original publication not yet established."
+      status: licensed
+      note: "CC BY-SA 3.0, per the Wikimedia Commons file description page."
 
 access:
   - label: "Bandcamp"
