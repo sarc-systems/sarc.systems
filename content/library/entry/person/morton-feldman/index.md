@@ -6,7 +6,7 @@ library:
   id: morton-feldman
   type: person
   sarc_work: false
-  collections: [music]
+  collections: [references]
 
 subjects: [time, form]
 

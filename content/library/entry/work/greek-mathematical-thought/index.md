@@ -7,7 +7,7 @@ library:
   id: greek-mathematical-thought
   type: book
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "Jacob Klein"
@@ -25,4 +25,4 @@ images:
 draft: false
 ---
 
-[Jacob Klein](/library/research/jacob-klein/) on the conceptual origins of algebra in and after Greek mathematics.
+[Jacob Klein](/library/entry/jacob-klein/) on the conceptual origins of algebra in and after Greek mathematics.

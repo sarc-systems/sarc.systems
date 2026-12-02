@@ -6,7 +6,7 @@ library:
   id: biological-computer-laboratory
   type: organization
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - {name: "Heinz von Foerster", role: founder, ref: heinz-von-foerster}

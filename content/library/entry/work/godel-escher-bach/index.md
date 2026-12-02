@@ -7,7 +7,7 @@ library:
   id: godel-escher-bach
   type: book
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "Douglas Hofstadter"

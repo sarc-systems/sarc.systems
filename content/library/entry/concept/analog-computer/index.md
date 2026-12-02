@@ -7,7 +7,7 @@ library:
   id: analog-computer
   type: concept
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators: []
 

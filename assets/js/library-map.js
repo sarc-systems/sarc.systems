@@ -288,7 +288,7 @@
   var graphAdjacency = {}, selectionDistance = {};
   var typeStyles = {};
   // Cross-Collection support (docs/library-v2.md § 12.3) — currentCollectionId
-  // is this page's own Collection (data.collection.id, e.g. "research", or
+  // is this page's own Collection (data.collection.id, e.g. "references", or
   // "library" at the root); collectionColors maps EVERY registered
   // Collection's id to its own Colorplan color (data.collections, exported
   // by every Collection's own index.json — see list.json), so a boundary

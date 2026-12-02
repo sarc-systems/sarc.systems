@@ -6,7 +6,7 @@ library:
   id: john-cage
   type: person
   sarc_work: false
-  collections: [music]
+  collections: [references]
 
 subjects: [time, perception]
 
@@ -25,7 +25,6 @@ access:
 related:
   - {ref: david-tudor, relation: collaborator-of}
   - {ref: morton-feldman, relation: collaborator-of}
-  - {ref: studio-di-fonologia-musicale-rai-milano, relation: affiliated-with}
 
 draft: false
 ---

@@ -44,7 +44,7 @@ for coll in collections:
     if slug not in hex_by_slug:
         raise SystemExit(f"generate-library-collection-covers: Collection {coll['id']!r} has unknown color {slug!r}")
     hex_color = hex_by_slug[slug]
-    section = coll["source"]["section"]  # e.g. "library/research"
+    section = coll["source"]["section"]  # e.g. "library/references"
     out_dir = os.path.join(ROOT, "content", section)
     if not os.path.isdir(out_dir):
         raise SystemExit(f"generate-library-collection-covers: {out_dir} does not exist — run this after the Collection's _index.md is created")

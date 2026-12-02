@@ -6,7 +6,7 @@ library:
   id: memory
   type: concept
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 subjects: [time, cybernetics, computation, memory]
 
@@ -17,4 +17,4 @@ access: []
 draft: false
 ---
 
-The capacity of a system to retain some trace of its past states and let that trace influence future behavior, rather than responding to the present input alone. In cybernetics, memory is what distinguishes a system that can learn or adapt from one that merely reacts; in computation, it is the storage a [state machine](/library/research/state-machine/) or [Turing machine](/library/research/turing-machine/) consults and updates at each step; in an instrument, it is what lets recorded material — as in [digital sampling](/library/research/digital-sampling/) — be stored, played back, and manipulated.
+The capacity of a system to retain some trace of its past states and let that trace influence future behavior, rather than responding to the present input alone. In cybernetics, memory is what distinguishes a system that can learn or adapt from one that merely reacts; in computation, it is the storage a [state machine](/library/entry/state-machine/) or [Turing machine](/library/entry/turing-machine/) consults and updates at each step; in an instrument, it is what lets recorded material — as in digital sampling — be stored, played back, and manipulated.

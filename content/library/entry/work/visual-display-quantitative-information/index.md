@@ -7,7 +7,7 @@ library:
   id: visual-display-quantitative-information
   type: book
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "Edward Tufte"
@@ -36,4 +36,4 @@ rights:
 draft: false
 ---
 
-[Tufte](/library/research/edward-tufte/) on the principled graphical display of data.
+[Tufte](/library/entry/edward-tufte/) on the principled graphical display of data.

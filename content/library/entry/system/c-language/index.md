@@ -6,7 +6,7 @@ library:
   id: c-language
   type: language
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 subjects: [computation, language]
 
@@ -14,8 +14,7 @@ images: []
 
 access: []
 
-related:
-  - {ref: bell-labs, relation: part-of}
+related: []
 
 draft: false
 ---

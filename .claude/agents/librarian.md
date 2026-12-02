@@ -81,9 +81,10 @@ expanded bio, even a one-line edit — and that prose names another entry
 that already exists in the Library, link it:
 `[Name](/library/entry/<slug>/)` (global canonical Entry URL — Entry
 storage/identity is Collection-independent, see CLAUDE.md § Library
-"Collection membership" and `docs/library-v2.md`; `research`, `manuals`,
-and `music` are the production Collections today, each a many-to-many
-membership on the Entry, never a URL prefix), plain markdown, no shortcode
+"Collection membership" and `docs/library-v2.md`; `references` and
+`manuals` are the production Collections today (`recordings` exists but is
+dev-only), each a many-to-many membership on the Entry, never a URL
+prefix), plain markdown, no shortcode
 (see e.g. `content/library/entry/person/jon-hassell/index.md` or
 `content/library/entry/work/ask-the-ages/index.md` for the existing
 pattern). Entries are stored under `content/library/entry/<public-type>/
@@ -100,6 +101,19 @@ making sure a reader can click through from prose to an entry that's
 already sitting right there unlinked. Don't force it: only link a name
 that's actually already in the Library, and don't link the same target
 more than once or twice within one entry's prose.
+
+## Collection membership for new entries (all modes)
+
+Collections are distinguished by **purpose, not subject matter**:
+References (what informs SARC's work), Manuals (what supports it —
+technical documentation), Recordings (what it produces). A new entry about
+someone else's work, person, concept, institution, or system — musical or
+not — gets `collections: [references]`; a manual gets `[manuals]`. Never
+create or assign a Recordings entry (those are the studio's own works,
+added by the studio owner only), never invent a thematic Collection
+(music, cybernetics, …), and never describe the Library's contents as
+"SARC research" — that term is reserved for research SARC itself
+conducted.
 
 ## Mode A — Connections
 

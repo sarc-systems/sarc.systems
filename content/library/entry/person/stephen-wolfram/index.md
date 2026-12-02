@@ -6,7 +6,7 @@ library:
   id: stephen-wolfram
   type: person
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 subjects: [form, morphogenesis, dynamics, computation]
 

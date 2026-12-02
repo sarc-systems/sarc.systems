@@ -6,7 +6,7 @@ library:
   id: john-conway
   type: person
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 subjects: [number, form, morphogenesis, computation]
 

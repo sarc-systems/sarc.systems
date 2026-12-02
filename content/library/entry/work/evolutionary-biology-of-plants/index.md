@@ -7,7 +7,7 @@ library:
   id: evolutionary-biology-of-plants
   type: book
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "Karl J. Niklas"
@@ -33,4 +33,4 @@ rights:
 draft: false
 ---
 
-[Karl Niklas](/library/research/karl-niklas/) on plant form, biomechanics, and the evolution of morphology.
+[Karl Niklas](/library/entry/karl-niklas/) on plant form, biomechanics, and the evolution of morphology.

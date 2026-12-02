@@ -7,7 +7,7 @@ library:
   id: cybernetic-serendipity
   type: event
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - {name: "Jasia Reichardt", role: director}

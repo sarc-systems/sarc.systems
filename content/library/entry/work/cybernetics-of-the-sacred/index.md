@@ -7,7 +7,7 @@ library:
   id: cybernetics-of-the-sacred
   type: book
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "Paul Ryan"

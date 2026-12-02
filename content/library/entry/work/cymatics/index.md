@@ -7,7 +7,7 @@ library:
   id: cymatics
   type: film
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "Hans Jenny"

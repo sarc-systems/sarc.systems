@@ -6,7 +6,7 @@ library:
   id: william-s-burroughs
   type: person
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 subjects: [language, sound]
 

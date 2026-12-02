@@ -7,7 +7,7 @@ library:
   id: the-library-of-babel
   type: story
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "Jorge Luis Borges"

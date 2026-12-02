@@ -6,7 +6,7 @@ library:
   id: manifold
   type: concept
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 subjects: [number, form, space]
 

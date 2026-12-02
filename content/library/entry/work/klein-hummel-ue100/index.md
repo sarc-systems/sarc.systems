@@ -49,4 +49,4 @@ draft: false
 ---
 
 The **Klein + Hummel UE-100** is a graphic equalizer from the German professional audio
-manufacturer [Klein + Hummel](/library/research/klein-hummel/).
+manufacturer [Klein + Hummel](/library/entry/klein-hummel/).

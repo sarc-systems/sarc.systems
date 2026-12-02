@@ -7,7 +7,7 @@ library:
   id: "rand-corporation"
   type: organization
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - {name: "Franklin R. Collbohm", role: founder}
@@ -26,4 +26,4 @@ related:
 draft: false
 ---
 
-RAND Corporation grew out of Project RAND, a 1945 partnership between the Douglas Aircraft Company and the U.S. Army Air Forces initiated by a conversation between General Henry H. "Hap" Arnold and Douglas executive Franklin R. Collbohm, and was incorporated as an independent nonprofit in 1948. Built around systems analysis as its core methodology, RAND became a major postwar center for game theory and nuclear strategy (Herman Kahn's scenario planning), computing (consultant [John von Neumann](/library/research/john-von-neumann/), the JOHNNIAC computer co-designed by Willis Ware), and Paul Baran's early-1960s work on packet switching, later foundational to the ARPANET.
+RAND Corporation grew out of Project RAND, a 1945 partnership between the Douglas Aircraft Company and the U.S. Army Air Forces initiated by a conversation between General Henry H. "Hap" Arnold and Douglas executive Franklin R. Collbohm, and was incorporated as an independent nonprofit in 1948. Built around systems analysis as its core methodology, RAND became a major postwar center for game theory and nuclear strategy (Herman Kahn's scenario planning), computing (consultant [John von Neumann](/library/entry/john-von-neumann/), the JOHNNIAC computer co-designed by Willis Ware), and Paul Baran's early-1960s work on packet switching, later foundational to the ARPANET.

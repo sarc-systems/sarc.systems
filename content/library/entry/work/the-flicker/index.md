@@ -7,12 +7,11 @@ library:
   id: the-flicker
   type: film
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "Tony Conrad"
     role: director
-    ref: tony-conrad
 
 subjects: [time, perception, form]
 

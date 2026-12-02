@@ -6,7 +6,7 @@ library:
   id: gordon-pask
   type: person
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 subjects: [cybernetics, perception, feedback, language]
 

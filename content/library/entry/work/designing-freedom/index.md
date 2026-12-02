@@ -9,7 +9,7 @@ library:
   id: designing-freedom
   type: lecture
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "Stafford Beer"

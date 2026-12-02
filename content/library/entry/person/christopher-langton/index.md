@@ -6,7 +6,7 @@ library:
   id: christopher-langton
   type: person
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 subjects: [computation, dynamics, morphogenesis]
 

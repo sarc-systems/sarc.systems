@@ -6,7 +6,7 @@ library:
   id: heinz-von-foerster
   type: person
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 subjects: [cybernetics, computation, perception]
 

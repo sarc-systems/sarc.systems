@@ -7,7 +7,7 @@ library:
   id: cybernetics-and-management
   type: book
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "Stafford Beer"

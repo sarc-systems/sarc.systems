@@ -88,7 +88,7 @@
   // When switching Projection: keep the current View if still compatible;
   // else the Projection's own default_view; else the first view the
   // Projection allows at all. A pure function of its inputs (verified
-  // directly against synthetic Projection data — research itself only
+  // directly against synthetic Projection data — references itself only
   // ever has one Projection today, so this has no real second-Projection
   // case to exercise yet; see docs/library-v2.md § 6.4/§ 15 and the Phase 6
   // fixture, which is where an actual view-restricting Projection first
@@ -169,7 +169,7 @@
   // § 5 — Shelves are a distinct concept from Facets but share this exact
   // toggleable-chip mechanism, so they're just a third entry here), plus
   // the presentation view ("catalog" | "images" | "map"). The default View
-  // is the Collection's own (viewsDefault above) — map for research, catalog
+  // is the Collection's own (viewsDefault above) — map for references, catalog
   // for a Catalog-only Collection like the Library root; an absent, invalid,
   // or disallowed ?view= resolves to it (see setView/fromURL), and toURL only
   // writes ?view= when it differs from that default.
@@ -206,7 +206,7 @@
       b.classList.toggle("is-active", on);
       // A View button incompatible with the current Projection is hidden,
       // not just disabled — matching "don't show useless UI" (see the
-      // Shelf/Projection chip-row rules above). Inert on research today
+      // Shelf/Projection chip-row rules above). Inert on references today
       // (its one Projection allows every View); ready for Phase 6's
       // fixture, whose "table"-only-style Projection would actually
       // exercise this.
@@ -326,7 +326,7 @@
     if (projection !== defaultProjectionId) params.set("projection", projection);
     // Write ?view= only when it differs from the Collection's default View —
     // the default stays implicit (a clean URL), and it's whichever View the
-    // Collection declares (map for research, catalog for a Catalog-only
+    // Collection declares (map for references, catalog for a Catalog-only
     // Collection), not a hardcoded one.
     if (view !== viewsDefault) params.set("view", view);
     // `select` (the Map view's node selection) is owned entirely by

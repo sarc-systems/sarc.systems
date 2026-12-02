@@ -105,7 +105,7 @@
   year:
   citation: "From a Cecil Taylor interview; exact publication/date not yet pinned down."
   source_url:
-  library_ref: cecil-taylor
+  library_ref:
   enabled: true
 
 - id: militant-attitude-towards-sounds

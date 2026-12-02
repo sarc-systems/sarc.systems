@@ -7,7 +7,7 @@ library:
   id: design-for-a-brain
   type: book
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "W. Ross Ashby"

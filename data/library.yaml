@@ -86,7 +86,7 @@ types:
 public_types:
   # Root-only (docs/library-v2.md § 11/§ 12.2) — a Collection-summary node
   # at the Library root. Its color here is only ever a fallback: every real
-  # Collection-summary Entry sets its own library.color (research: forest),
+  # Collection-summary Entry sets its own library.color (references: forest),
   # which assets/js/library-map.js and library-record.html prefer over this
   # shared per-public-type color — see docs/library-v2.md § 7/§ 12.3, since
   # the whole point of Collection identity color is that each Collection

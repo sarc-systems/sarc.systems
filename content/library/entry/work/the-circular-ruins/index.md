@@ -7,7 +7,7 @@ library:
   id: the-circular-ruins
   type: story
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "Jorge Luis Borges"

@@ -7,7 +7,7 @@ library:
   id: the-accursed-share
   type: book
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "Georges Bataille"
@@ -37,7 +37,7 @@ rights:
 draft: false
 ---
 
-[Georges Bataille](/library/research/georges-bataille/)'s theory of general economy — expenditure, excess, and the
+[Georges Bataille](/library/entry/georges-bataille/)'s theory of general economy — expenditure, excess, and the
 necessary loss of surplus energy: every system produces more energy than its own
 subsistence requires, and the surplus must be spent, gloriously or catastrophically,
 rather than accumulated without limit.

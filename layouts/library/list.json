@@ -12,9 +12,9 @@
 {{- $isRoot := eq $coll.source.adapter "root" -}}
 
 {{- /* This Collection's own vocabulary (docs/library-v2.md § 6.1/§ 14) —
-       research's is data/library.yaml; a Collection declaring its own
+       references' is data/library.yaml; a Collection declaring its own
        `vocabulary` (e.g. the field-kit fixture) gets a completely
-       independent types/public_types/subjects/etc, never SARC Research's.
+       independent types/public_types/subjects/etc, never References'.
        $pt (the specific-type -> public-type mapping, also consumed by
        library-filters.html and assets/js/library-map.js via this file's
        exported `public_type` per entry and top-level `public_type_styles`)

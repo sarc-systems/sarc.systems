@@ -6,7 +6,7 @@ library:
   id: valentino-braitenberg
   type: person
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 subjects: [cybernetics, perception, computation]
 

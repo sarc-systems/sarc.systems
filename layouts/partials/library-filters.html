@@ -37,7 +37,7 @@
        Type/Subject, never a color swatch (Shelves inherit their
        Collection's context, no identity color of their own). Renders
        nothing when the current Collection has no Shelves configured
-       (true for research today — see data/library/shelves/research.yaml)
+       (true for references today — see data/library/shelves/references.yaml)
        rather than showing an empty, useless fieldset. */ -}}
 {{- $shelves := slice }}{{ if $coll }}{{ $shelves = index (index hugo.Data.library.shelves | default dict) $coll.id | default slice }}{{ end -}}
 <details class="reference-filters">

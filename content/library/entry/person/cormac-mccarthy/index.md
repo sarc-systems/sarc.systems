@@ -6,7 +6,7 @@ library:
   id: cormac-mccarthy
   type: person
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 subjects: [language]
 

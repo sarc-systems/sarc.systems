@@ -6,7 +6,7 @@ library:
   id: iannis-xenakis
   type: person
   sarc_work: false
-  collections: [music]
+  collections: [references]
 
 subjects: [number, form, computation, space]
 
@@ -23,11 +23,6 @@ access:
   - label: "Bandcamp"
     kind: bandcamp
     url: "https://karlrecords.bandcamp.com/album/electroacoustic-works"
-
-related:
-  - ref: grm
-    relation: influenced-by
-  - {ref: philips-research-laboratories-electronic-music-studio, relation: affiliated-with}
 
 draft: false
 ---

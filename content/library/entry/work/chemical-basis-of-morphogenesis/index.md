@@ -7,7 +7,7 @@ library:
   id: chemical-basis-of-morphogenesis
   type: paper
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "Alan Turing"

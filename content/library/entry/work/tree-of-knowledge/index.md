@@ -7,7 +7,7 @@ library:
   id: tree-of-knowledge
   type: book
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "Humberto Maturana"

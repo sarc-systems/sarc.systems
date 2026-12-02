@@ -6,7 +6,7 @@ library:
   id: david-tudor
   type: person
   sarc_work: false
-  collections: [music]
+  collections: [references]
 
 subjects: [instruments, feedback]
 

@@ -6,7 +6,7 @@ library:
   id: james-tenney
   type: person
   sarc_work: false
-  collections: [music]
+  collections: [references]
 
 subjects: [perception, form, tuning]
 
@@ -22,10 +22,6 @@ access:
   - label: "Official website"
     kind: website
     url: "http://www.jamestenney.net"
-
-related:
-  - {ref: bell-labs, relation: part-of}
-  - {ref: kenneth-gaburo, relation: influenced-by}
 
 draft: false
 ---

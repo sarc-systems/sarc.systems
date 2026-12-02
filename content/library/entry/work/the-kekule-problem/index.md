@@ -7,7 +7,7 @@ library:
   id: the-kekule-problem
   type: essay
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - {name: "Cormac McCarthy", role: author, ref: cormac-mccarthy}

@@ -6,7 +6,7 @@ library:
   id: w-ross-ashby
   type: person
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 subjects: [number, dynamics, cybernetics, feedback]
 

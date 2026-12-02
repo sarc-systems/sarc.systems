@@ -7,7 +7,7 @@ library:
   id: tlon-uqbar-orbis-tertius
   type: story
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "Jorge Luis Borges"

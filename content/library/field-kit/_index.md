@@ -18,7 +18,7 @@ cascade:
   - draft: true
 # This section index doubles as field-kit's own Collection-summary Entry
 # at the Library root (/library/) — see docs/library-v2.md § 11 and the
-# equivalent comment in content/library/research/_index.md. id/type/color
+# equivalent comment in content/library/references/_index.md. id/type/color
 # here duplicate data/library/collections.yaml's engine-authoritative
 # registry entry deliberately, and are read through the SHARED
 # data/library.yaml vocabulary (not field-kit's own) when rendered at the
@@ -30,7 +30,7 @@ library:
   type: collection
   color: mandarin
 # Placeholder cover — see the equivalent comment in
-# content/library/research/_index.md. Never actually shown in production
+# content/library/references/_index.md. Never actually shown in production
 # (this whole Collection is draft-excluded there), but keeps dev-mode
 # testing of the root's Images view consistent with the real Collections.
 images:

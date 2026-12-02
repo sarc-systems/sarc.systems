@@ -2,7 +2,7 @@
 # fixture (docs/library-v2.md § 14, todo_libv2.txt "Genericity proof").
 # Non-production, dev-only test data — see content/library/field-kit/_index.md.
 #
-# Deliberately independent of data/library.yaml (the "research" Collection's
+# Deliberately independent of data/library.yaml (the "references" Collection's
 # vocabulary): different public_types (3, not 8), different specific types,
 # different subjects, different creator_roles, different relation_types —
 # proving the shared engine (library-public-types.html, list.json,

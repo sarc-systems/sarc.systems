@@ -6,7 +6,7 @@ library:
   id: alan-turing
   type: person
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 subjects: [computation, number, morphogenesis]
 

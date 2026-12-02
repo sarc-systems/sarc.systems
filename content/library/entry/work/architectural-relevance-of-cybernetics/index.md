@@ -7,7 +7,7 @@ library:
   id: architectural-relevance-of-cybernetics
   type: essay
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "Gordon Pask"

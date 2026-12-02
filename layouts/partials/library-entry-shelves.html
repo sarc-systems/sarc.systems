@@ -18,8 +18,8 @@
        passed in rather than re-resolved, since every caller already has it.)
 
        Returns a slice of shelf ids — empty for the Library root or any
-       Collection with no Shelves configured (research has none yet; see
-       data/library/shelves/research.yaml). */ -}}
+       Collection with no Shelves configured (references has none yet; see
+       data/library/shelves/references.yaml). */ -}}
 {{- $page := .page -}}
 {{- $coll := .coll -}}
 {{- $shelvesData := index (index hugo.Data.library.shelves | default dict) $coll.id | default slice -}}

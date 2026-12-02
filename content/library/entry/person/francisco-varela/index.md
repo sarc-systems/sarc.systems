@@ -6,7 +6,7 @@ library:
   id: francisco-varela
   type: person
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 subjects: [morphogenesis, cybernetics, perception]
 
@@ -28,4 +28,4 @@ related:
 draft: false
 ---
 
-Francisco Varela (1946–2001) studied under Humberto Maturana and, as a frequent visitor to Heinz von Foerster's Biological Computer Laboratory, helped extend second-order cybernetics into biology. With Maturana, he co-developed the concept of "[autopoiesis](/library/research/autopoiesis/)," describing living systems as self-producing organizations, laid out together in *The Tree of Knowledge* (1987); Varela later moved into cognitive science and the neurophenomenology of consciousness.
+Francisco Varela (1946–2001) studied under Humberto Maturana and, as a frequent visitor to Heinz von Foerster's Biological Computer Laboratory, helped extend second-order cybernetics into biology. With Maturana, he co-developed the concept of "[autopoiesis](/library/entry/autopoiesis/)," describing living systems as self-producing organizations, laid out together in *The Tree of Knowledge* (1987); Varela later moved into cognitive science and the neurophenomenology of consciousness.

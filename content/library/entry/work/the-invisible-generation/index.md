@@ -7,7 +7,7 @@ library:
   id: the-invisible-generation
   type: essay
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "William S. Burroughs"

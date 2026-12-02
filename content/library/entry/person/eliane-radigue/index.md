@@ -6,7 +6,7 @@ library:
   id: eliane-radigue
   type: person
   sarc_work: false
-  collections: [music]
+  collections: [references]
 
 subjects: [time, perception]
 
@@ -25,10 +25,6 @@ access:
   - label: "Portrait documentary"
     kind: video
     url: "https://youtu.be/D2U0q4lZiFg"
-
-related:
-  - {ref: grm, relation: part-of}
-  - {ref: pierre-schaeffer, relation: collaborator-of}
 
 draft: false
 ---

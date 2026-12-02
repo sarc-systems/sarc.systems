@@ -17,9 +17,10 @@ paths:
 
 > **Library v2 landed, then Entry identity went global.** All six phases of
 > the original multi-Collection architecture (Library as a meta-Collection,
-> `research` as the first child Collection, per-Collection vocabularies,
-> Shelves, Projections, and a non-production genericity fixture proving
-> none of it is SARC-Research-specific) are implemented — see
+> `research` — now `references` — as the first child Collection,
+> per-Collection vocabularies, Shelves, Projections, and a non-production
+> genericity fixture proving none of it is References-specific) are
+> implemented — see
 > `docs/library-v2.md` for the full target architecture and terminology,
 > and the "Library v2 — Collections, Shelves, Projections" subsection below
 > for a summary of what's new. A subsequent migration then broke that
@@ -28,8 +29,11 @@ paths:
 > Collection-independent, and it declares its membership in one or more
 > Collections explicitly — see "Collection membership" below, which is
 > authoritative over `docs/library-v2.md` wherever the two disagree.
-> Production Collections today: `research` (the original corpus),
-> `manuals`, and `music`; `field-kit` (non-production) is a **deliberate
+> Production Collections today: `references` (the original corpus,
+> renamed from `research`/"SARC Research" in 2026-12) and `manuals`;
+> `recordings` is registered but development-only until it holds a
+> publishable Entry. `music` was removed in the same reorganization (see
+> "Collections by purpose" below). `field-kit` (non-production) is a **deliberate
 > exception** — it was left on the original one-Collection-per-Entry,
 > path-derived model, unmigrated, on purpose (see below). `/library/` is
 > the meta-Collection root. **What's not yet cleaned up**: this section's
@@ -43,22 +47,23 @@ paths:
 collection and small knowledge graph, not a set of shelves in the old sense
 of directory-like sections (Library v2's own `Shelf` concept, below, is a
 different thing — a named, overlapping, non-exclusive selection, never a
-directory). There are no public Writings / References / Manuals / Sources /
-Reading / Links sections. Anything durable SARC wants to identify, annotate,
+directory). There are no public Writings / Sources / Reading / Links
+sections — `references`/`manuals`/`recordings` are Collections, not type
+sections. Anything durable SARC wants to identify, annotate,
 connect, preserve, or point toward is an *entry*: essays, books, manuals,
 people, groups, organizations, recordings, releases, compositions, films,
 lectures, websites, software, instruments, systems, documents. Type, subject,
 and access are **metadata and filters, never sections.** Section colour is
 **Forest** (in `data/palette.yaml`; never hardcoded — this is the Library
 section's own site-chrome accent, separate from a Collection's own identity
-color, below). `research`'s vocabulary lives in `data/library.yaml` — the
+color, below). `references`' vocabulary lives in `data/library.yaml` — the
 single source of truth for its own templates, filters, JSON index,
 archetype, and validation; a different Collection may have its own
 independent vocabulary instead (see "Library v2" below).
 
 **Collection membership — global canonical Entry storage/identity, many-to-
-one no longer, many-to-many instead.** A Library-owned entry (`research`,
-`manuals`, or `music` — the three Collections on this model) is stored at
+one no longer, many-to-many instead.** A Library-owned entry (`references`,
+`manuals`, or `recordings` — the three Collections on this model) is stored at
 `content/library/entry/<public-type>/<slug>/index.md` — grouped by public
 type only (person, group, organization, work, system, place, concept,
 event; see "Public Type vs Specific Type" below) purely for editorial
@@ -73,8 +78,24 @@ front-matter field:
 library:
   id: david-tudor
   type: person
-  collections: [research]          # or [research, music], etc.
+  collections: [references]        # or [references, recordings], etc.
 ```
+
+**Collections by purpose, not subject.** The production Collections are
+**References** (what informs the work — others' works, people, concepts,
+institutions, systems), **Manuals** (what supports it — technical
+documentation), and **Recordings** (what it produces — SARC's own audio
+works: compositions, improvisations, field recordings, experiments,
+studio recordings, published or not; not a label catalog). Music,
+cybernetics, mathematics, computation, instrument design, and perception
+coexist in References on purpose — the relationships between domains are
+part of the Library's value. Examine an area through Subjects, Shelves,
+and Projections, **never a thematic Collection** (a `music` Collection
+existed and was removed for exactly this reason — don't recreate it as a
+Collection, Shelf, or Projection). A Recording relating to a Reference
+(an instrument, tuning, concept, precedent, document) is an ordinary
+`related`/`creators` ref and never implies shared membership. Reserve
+"SARC research" for research SARC itself conducted.
 
 `collections` names one or more ids from `data/library/collections.yaml`,
 validated (non-empty, no duplicates, every id must exist); order is
@@ -103,14 +124,14 @@ Taxonomy changes (a specific-type edit that changes the derived public
 type) require moving the bundle to the new type folder via `git mv` — but
 never require changing the published URL, since neither a Collection nor
 the public-type folder appears in it. A canonical entry page shows its
-memberships as plain metadata (`Collections → Research · Music`, each
+memberships as plain metadata (`Collections → References · Recordings`, each
 linking to that Collection's own root) — never one visually "primary"
 Collection, and never a query-string/JS trick to fake a contextual
 breadcrumb; the page itself stays fully context-independent regardless of
 where a visitor arrived from. The Library **root** (`/library/`, with no
 Collection segment) is the meta-Collection itself — see `docs/library-v2.md`
 § 11 and "Library v2" below. It does not host Entries of its own the way
-`/library/research/` etc. do; its own "Entries" are Collection-summary
+`/library/references/` etc. do; its own "Entries" are Collection-summary
 records, one per production-eligible registered Collection.
 
 **`field-kit` is the one deliberate exception.** The non-production
@@ -129,8 +150,8 @@ genericity without being pulled into every future evolution of the
 production Collection model.
 
 **Stable identity.** Every entry stored under `content/library/entry/` has
-a `library.id` unique **globally**, across the whole `research`/`manuals`/
-`music` corpus together (not the title, URL, slug, or path — entries never
+a `library.id` unique **globally**, across the whole `references`/
+`manuals`/`recordings` corpus together (not the title, URL, slug, or path — entries never
 move, since storage is Collection-independent). Relationships
 (`creators[].ref`, `related[].ref`) resolve through this bare `library.id`,
 globally, regardless of which Collection(s) either side belongs to — there
@@ -149,11 +170,14 @@ detail that will drift less):
 
 - **Collection** — a bounded corpus with its own schema/vocabulary, Facets,
   Shelves, Projections, Views, source, and one stable Colorplan identity
-  color. Registered in `data/library/collections.yaml`. `research` is the
-  original corpus; `manuals` was split out of it; `music` is a curated
-  musical corpus built on the global Entry model (see "Collection
-  membership" above — all three share one flat Entry storage/identity, an
-  Entry choosing which it belongs to via `library.collections`);
+  color. Registered in `data/library/collections.yaml`. `references` is
+  the original corpus (formerly `research`); `manuals` was split out of
+  it; `recordings` holds SARC's own audio works (dev-only until its first
+  publishable Entry — `build.production: false` plus `cascade: draft` on
+  its `_index.md`, the same mechanism as `field-kit`; flip both together
+  when publishing). All three share one flat Entry storage/identity, an
+  Entry choosing which it belongs to via `library.collections` (see
+  "Collection membership" above);
   `field-kit` is a small non-production fixture, deliberately left on the
   original one-Collection-per-Entry model, proving the engine holds for a
   genuinely different domain (see below). A Collection's identity color
@@ -165,8 +189,8 @@ detail that will drift less):
   stays neutral.
 - **Per-Collection vocabulary** — `data/library.yaml` is the shared default
   vocabulary (types, public_types, subjects, creator_roles, relation_types,
-  access_kinds, rights vocab) used by `research`, `manuals`, and `music`
-  alike (all three leave `vocabulary:` unset in the registry — a
+  access_kinds, rights vocab) used by `references`, `manuals`, and
+  `recordings` alike (all three leave `vocabulary:` unset in the registry — a
   deliberate simplification for now, since an Entry with memberships in
   Collections that used genuinely different vocabularies is an unsolved
   general problem; see "Collection membership" above), not necessarily a
@@ -188,7 +212,7 @@ detail that will drift less):
   union/OR, same as multiple values within one Facet; different Facets
   still combine by AND. Renders as toggleable chips (`Shelf` fieldset in
   the existing Filter disclosure) exactly like Type/Subject, with the same
-  "don't show an empty facet" rule — `research` has no Shelves defined yet,
+  "don't show an empty facet" rule — `references` has no Shelves defined yet,
   so nothing renders there; `field-kit`'s three overlapping Shelves
   (`Bench Stock`, `Fragile Items`, `Mara's Essentials`) are the live
   demonstration. Full URL state (`?shelf=a,b`).
@@ -213,7 +237,7 @@ detail that will drift less):
   fictional entries (a technician, a workshop, a container, three tools,
   two materials) with their own vocabulary, Shelves, Projections,
   relationships, and creator credits, used to prove none of the above is
-  secretly SARC-Research-specific. Visit `/library/field-kit/` directly
+  secretly References-specific. Visit `/library/field-kit/` directly
   with `make dev` — it deliberately never appears as a card on the Library
   root, in any environment, so it doesn't need to be mentally filtered out
   of the real catalog while browsing.
@@ -221,7 +245,7 @@ detail that will drift less):
   belongs to at least one Collection *other* than the one a given Map
   belongs to — including, now, an Entry with real multi-Collection
   membership, or a cross-Collection `creators[].ref`/`related[].ref` such
-  as the `manuals` Klein + Hummel UE-100 manual crediting the `research`
+  as the `manuals` Klein + Hummel UE-100 manual crediting the `references`
   Klein + Hummel Organization) draws an outer ring in one foreign
   Collection's color, on top of its own normal type-driven fill/shape
   (`drawCollectionHalo()` in `library-map.js`, checking membership in

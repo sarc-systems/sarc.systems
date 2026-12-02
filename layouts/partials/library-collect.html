@@ -5,7 +5,7 @@
           content subtree (content/<sectionPath>/…). Still correct and
           load-bearing for `field-kit`, deliberately left on the old
           single-owning-Collection storage model (see CLAUDE.md/
-          docs/library-v2.md) — for research/manuals/music this scan
+          docs/library-v2.md) — for references/manuals/recordings this scan
           naturally returns nothing, since their own sectionPath now
           contains only their _index.md, no Entries.
        2. Membership-derived (current): any published Entry under the flat
@@ -20,7 +20,7 @@
        sort_title → title. Call:
 
        {{ $entries := partial "library-collect.html"
-            (dict "ctx" . "sectionPath" "library/research" "collection" "research") }}
+            (dict "ctx" . "sectionPath" "library/references" "collection" "references") }}
 
        `sectionPath` is the content-relative directory this Collection's
        own section index page (and, for a legacy Collection like
@@ -41,7 +41,7 @@
   {{- if hasPrefix .File.Path $prefix }}{{ $inSection = $inSection | append . }}{{ end -}}
 {{- end -}}
 
-{{- /* 2. Membership-derived (research/manuals/music, once they have
+{{- /* 2. Membership-derived (references/manuals/recordings, once they have
           members): any flat-tree Entry naming this Collection. */ -}}
 {{- $entryPrefix := "library/entry/" -}}
 {{- $viaMembership := slice -}}

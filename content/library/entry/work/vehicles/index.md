@@ -9,7 +9,7 @@ library:
   id: vehicles
   type: book
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "Valentino Braitenberg"

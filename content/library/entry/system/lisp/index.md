@@ -6,7 +6,7 @@ library:
   id: lisp
   type: language
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 subjects: [computation, language]
 

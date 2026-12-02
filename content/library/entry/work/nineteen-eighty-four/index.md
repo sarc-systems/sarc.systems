@@ -7,7 +7,7 @@ library:
   id: nineteen-eighty-four
   type: book
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "George Orwell"
@@ -29,4 +29,4 @@ images:
 draft: false
 ---
 
-[Orwell](/library/research/george-orwell/)'s dystopia — included for its treatment of language as an instrument of control.
+[Orwell](/library/entry/george-orwell/)'s dystopia — included for its treatment of language as an instrument of control.

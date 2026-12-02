@@ -6,7 +6,7 @@ library:
   id: darcy-thompson
   type: person
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 subjects: [morphogenesis, form, number]
 

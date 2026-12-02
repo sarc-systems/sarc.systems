@@ -6,7 +6,7 @@ library:
   id: sail-language
   type: language
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 subjects: [computation, language]
 
@@ -16,7 +16,6 @@ access: []
 
 related:
   - {ref: dec-pdp-10, relation: compatible-with}
-  - {ref: ccrma, relation: used-by}
 
 draft: false
 ---

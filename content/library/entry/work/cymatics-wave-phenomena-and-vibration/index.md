@@ -7,7 +7,7 @@ library:
   id: cymatics-wave-phenomena-and-vibration
   type: book
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "Hans Jenny"

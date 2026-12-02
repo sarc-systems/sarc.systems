@@ -7,10 +7,10 @@
 
        A Collection with no `vocabulary` field, or `vocabulary: library`,
        shares the one at data/library.yaml (hugo.Data.library) — today's
-       default, and research's, with zero behavior change from pre-v2. A
+       default, and References', with zero behavior change from pre-v2. A
        Collection declaring e.g. `vocabulary: field-kit` gets its own
        independent vocabulary from data/library/vocabularies/field-kit.yaml
-       instead, completely uncoupled from SARC Research's types/subjects/
+       instead, completely uncoupled from References' types/subjects/
        roles/relations.
 
        Call: {{ $lib := partial "library-vocab.html" $coll }}

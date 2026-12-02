@@ -267,9 +267,14 @@ import mistakes and poor contrast without hand-editing the palette.
 A unified catalog of *entries* (people, works, systems, places, concepts, …).
 Entries are stored at `content/library/entry/<public-type>/<slug>/`, publish
 at one canonical URL `/library/entry/<slug>/`, and declare which Collection(s)
-they belong to in `library.collections` (`research`, `manuals`, `music`;
-`field-kit` is a non-production fixture on the older model). Type, subject,
-and access are **metadata and filters, never sections**. Full conventions —
+they belong to in `library.collections` (`references`, `manuals`,
+`recordings` — the last dev-only until it has a publishable Entry;
+`field-kit` is a non-production fixture on the older model). **Collections
+are distinguished by purpose, not subject matter** — References (what
+informs the work), Manuals (what supports it), Recordings (what it
+produces); never add a thematic Collection. "SARC research" means research
+SARC actually conducted. Type, subject, and access are **metadata and
+filters, never sections**. Full conventions —
 schema, ontology, Collection membership, validation, Map view design
 rationale — live in `.claude/rules/library.md` (auto-loads when working on
 Library files) and `docs/library-v2.md`. Read them before any Library change.

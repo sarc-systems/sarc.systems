@@ -6,7 +6,7 @@ library:
   id: limit-cycle
   type: concept
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - {name: "Henri Poincaré", role: researcher}

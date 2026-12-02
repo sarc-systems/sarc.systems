@@ -6,7 +6,7 @@ library:
   id: klein-hummel
   type: organization
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 subjects: [sound, instruments]
 

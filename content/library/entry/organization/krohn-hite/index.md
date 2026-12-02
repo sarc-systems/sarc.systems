@@ -6,7 +6,7 @@ library:
   id: krohn-hite
   type: organization
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 subjects: [instruments]
 

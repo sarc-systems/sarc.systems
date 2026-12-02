@@ -7,7 +7,7 @@ library:
   id: origin-of-consciousness
   type: book
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "Julian Jaynes"
@@ -32,5 +32,5 @@ rights:
 draft: false
 ---
 
-[Julian Jaynes](/library/research/julian-jaynes/)'s theory that consciousness is a learned, language-based
+[Julian Jaynes](/library/entry/julian-jaynes/)'s theory that consciousness is a learned, language-based
 construction of recent historical origin.

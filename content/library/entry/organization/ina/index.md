@@ -6,7 +6,7 @@ library:
   id: ina
   type: organization
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 subjects: [sound, memory]
 

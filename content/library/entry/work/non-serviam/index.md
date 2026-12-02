@@ -7,7 +7,7 @@ library:
   id: non-serviam
   type: story
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "Stanisław Lem"
@@ -33,5 +33,5 @@ rights:
 draft: false
 ---
 
-[Lem](/library/research/stanislaw-lem/)'s fictional account of "personoids" — conscious beings created inside a
+[Lem](/library/entry/stanislaw-lem/)'s fictional account of "personoids" — conscious beings created inside a
 computer, who reason their way to theology and confront their creator.

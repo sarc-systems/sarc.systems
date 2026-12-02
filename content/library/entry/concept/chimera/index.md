@@ -6,7 +6,7 @@ library:
   id: chimera
   type: concept
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - {name: "Yoshiki Kuramoto", role: researcher}

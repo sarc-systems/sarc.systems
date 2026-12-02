@@ -6,7 +6,7 @@ library:
   id: dec-pdp-10
   type: hardware
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "Digital Equipment Corporation"
@@ -27,8 +27,7 @@ images:
 
 access: []
 
-related:
-  - {ref: ccrma, relation: used-by}
+related: []
 
 draft: false
 ---

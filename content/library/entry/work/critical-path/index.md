@@ -7,7 +7,7 @@ library:
   id: critical-path
   type: book
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "Buckminster Fuller"

@@ -6,7 +6,7 @@ library:
   id: norbert-wiener
   type: person
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 subjects: [cybernetics, feedback]
 

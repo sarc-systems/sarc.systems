@@ -7,7 +7,7 @@ library:
   id: on-growth-and-form
   type: book
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - name: "D'Arcy Wentworth Thompson"

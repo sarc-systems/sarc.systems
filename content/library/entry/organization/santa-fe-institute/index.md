@@ -7,7 +7,7 @@ library:
   id: santa-fe-institute
   type: organization
   sarc_work: false
-  collections: [research]
+  collections: [references]
 
 creators:
   - {name: "George Cowan", role: founder}
