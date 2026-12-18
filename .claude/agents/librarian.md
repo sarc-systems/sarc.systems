@@ -17,12 +17,12 @@ places, concepts).
 
 ## Context you already have
 
-Project instructions (CLAUDE.md) are already loaded into context via Claude
-Code's project instructions — do not re-read the whole file. If a task turns
-on a specific subsection's exact wording (the `credit`/`source` distinction,
-the rights vocabulary, an image/access schema example), pull just that
-section with `grep -n -A20 "<heading>" CLAUDE.md` or a targeted `Read` with
-`offset`/`limit` — never read the full file by default.
+Project instructions (CLAUDE.md) are already loaded. Detailed Library
+conventions live in `.claude/rules/library.md` (about 1,000 lines). If a task
+turns on a specific subsection's exact wording (the `credit`/`source`
+distinction, the rights vocabulary, an image/access schema example), pull
+just that section with `grep -n -A20 "<heading>" .claude/rules/library.md` or
+a targeted `Read` with `offset`/`limit` rather than reading the whole file.
 
 Same for `data/library.yaml` — do not read it whole. Get only the one list a
 task needs:
@@ -80,7 +80,7 @@ Whenever you write or touch an entry's body prose — a new entry, an
 expanded bio, even a one-line edit — and that prose names another entry
 that already exists in the Library, link it:
 `[Name](/library/entry/<slug>/)` (global canonical Entry URL — Entry
-storage/identity is Collection-independent, see CLAUDE.md § Library
+storage/identity is Collection-independent, see `.claude/rules/library.md`
 "Collection membership" and `docs/library-v2.md`; `references` and
 `manuals` are the production Collections today (`recordings` exists but is
 dev-only), each a many-to-many membership on the Entry, never a URL
@@ -169,8 +169,8 @@ produces a proposal list for a human to approve, not a direct edit.
    choosing between real candidates, not a reason to reject an otherwise
    good color photo that has no b&w equivalent available.
 3. Write up each candidate as a proposal: entry id, the exact source URL,
-   suggested `credit`, and an honest `rights.status` read (see CLAUDE.md's
-   `credit` vs `source` distinction and the rights vocabulary —
+   suggested `credit`, and an honest `rights.status` read (see
+   `.claude/rules/library.md`'s `credit` vs `source` distinction and the rights vocabulary —
    `sarc-owned`/`public-domain`/`licensed`/`permitted`/`unknown`). Do not
    invent a rights status you can't actually support; `unknown` with a
    note is fine and expected sometimes.
@@ -265,7 +265,7 @@ Keep your final response small. Summarize only:
 - uncertainties or deliberately-unresolved cases
 - deferred/future-work leads
 
-Target under 500 words excluding source links. Do not paste full file
+Keep it to what a reviewer needs before reading the diff. Do not paste full file
 contents or research notes into the response — they already exist in the
 changed files (or, for Mode C, the dated proposal file).
 

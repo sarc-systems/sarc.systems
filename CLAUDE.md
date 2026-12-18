@@ -11,7 +11,7 @@ Pages (custom domain); see Deployment below.
 Phase one is a **Journal** documenting current SARC work — especially the
 SARC-100 system and associated YouTube videos. The site is architected as one
 institutional site with eventual departments (Journal, Systems, Studio, Label,
-Library) but only the Journal, Home, and About are public now. **Systems** is
+Library) but only the Journal, Library, Home, and About are public now. **Systems** is
 the department for hardware and software development; the **SARC-100 lives under
 Systems** (as a system/project within it), not as its own top-level department.
 
@@ -323,7 +323,7 @@ responsive SVG system:
   timer — `mark.js` subscribes to the SARC Eternal Clock's own shared
   boundary scheduler (`assets/js/clock-runtime.js` + `clock-init.js`,
   concatenated into a small global bundle loaded on every page before
-  `mark.js` — see `todo_clock.txt` for the clock's full design) and mutates
+  `mark.js` — see the header comments in `assets/js/clock-runtime.js`) and mutates
   one letter exactly when a real clock bar boundary fires.
   This keeps the homepage mark permanently phase-locked with the header
   clock and `/clock/`, with the same self-correcting, non-drifting timing,
@@ -443,5 +443,5 @@ unlaunched departments.
 - Journal entries are historical records — do not rewrite published entries;
   use `lastmod` and `revision_note` for meaningful updates.
 - Keep future-section structure intact (`systems/` — with `systems/sarc-100/`,
-  `studio/`, `label/`, `library/`) but unpublished until those departments are
+  `studio/`, `label/`) but unpublished until those departments are
   real.
