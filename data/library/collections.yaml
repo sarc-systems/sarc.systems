@@ -84,7 +84,10 @@
     section: library/manuals
   views:
     enabled: [catalog, images, map]
-    default: map
+    default: catalog
+  # Catalog order: `alphabetical` keeps the server-rendered sort (weight,
+  # then sort_title/title); omitted or `shuffle` randomizes per visit.
+  order: alphabetical
   projections:
     default: all
     list:

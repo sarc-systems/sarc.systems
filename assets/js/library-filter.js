@@ -112,12 +112,15 @@
   var imageItems = imageIndex ? Array.prototype.slice.call(imageIndex.querySelectorAll(".library-image-index__item")) : [];
 
   // Randomize the catalog order per visit so no single entry always leads the
-  // list. Fisher-Yates, applied once at init by re-appending in shuffled order;
-  // filtering below only toggles `hidden`, so it preserves this order. Without
+  // list — unless the Collection opts out (collections.yaml `order:
+  // alphabetical`, carried as data-order on #library-list), in which case
+  // the server-rendered alphabetical order stands. Fisher-Yates, applied
+  // once at init by re-appending in shuffled order; filtering below only
+  // toggles `hidden`, so it preserves this order. Without
   // JS the server-rendered (deterministic) order stands. The Images grid is
   // reordered to match by library-id, so the two views never disagree on order.
   var order = records.map(function (r) { return r.dataset.libraryId; });
-  (function shuffle() {
+  if (list.dataset.order !== "alphabetical") (function shuffle() {
     for (var i = order.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1));
       var t = order[i]; order[i] = order[j]; order[j] = t;

@@ -397,10 +397,14 @@ with a different derivative, crop, or size. Sizing is one shared CSS custom
 property, `--library-thumbnail-size` (set once, redefined at the mobile
 breakpoint) — the Catalog thumbnail's `width`/`height` and the Images grid's
 item `width`/`height` both read it, so changing one changes both by
-construction. **Map is the default view** — state is `?view=catalog|images`
-in the URL, but an absent or invalid `view` resolves to Map, not Catalog or
-Images (the switch lists Map first for the same reason); `library-filter.js`
-only ever adds `view=catalog` or `view=images` to the URL, never `view=map`.
+construction. Catalog order is shuffled per visit by default; a Collection may set
+`order: alphabetical` in `data/library/collections.yaml` (Manuals does) to
+keep the server-rendered weight → sort_title → title order instead.
+**Each Collection picks its default view** (`views.default` in
+`data/library/collections.yaml`; Map for References, Catalog for Manuals).
+View state is `?view=catalog|images|map` in the URL; an absent or invalid
+`view` resolves to the Collection's default, and `library-filter.js` writes
+`view=` only when it differs from that default.
 One script (`library-filter.js`) owns View/Type/Subject state, filters both
 result collections, and updates a view-aware result count (`"N entries · M
 with images"` in Images view; `"0 images among N matching entries"` when none
@@ -636,8 +640,9 @@ album, composition, film, person, group, organization, instrument, software,
 …) is the SPECIFIC type — what form the thing takes — and stays exactly
 that granular in front matter; nothing here flattens or renames it. A
 separate, much smaller vocabulary, `data/library.yaml`'s `public_types`
-(eight values: `person`, `group`, `organization`, `work`, `system`, `event`,
-`place`, `concept`), is what the site actually **filters and colors by** —
+(`person`, `group`, `organization`, `work`, `system`, `event`, `place`,
+`concept`, plus `collection` for the Library root's Collection-summary
+records), is what the site actually **filters and colors by** —
 "what kind of thing is this?" rather than "what form does this work take?".
 Every specific type maps to exactly one public type (`types[].public_type`
 in the same file); a handful of specific types (book, essay, story, paper,
@@ -765,7 +770,7 @@ primary distinguisher, shape reinforces it) — reinforced by colour, never a
 permanent text badge. On Type filter chips, the same token renders as a
 small decorative (`aria-hidden`) swatch before the label — a legend, not a
 redesign: chips stay the existing plain outlined buttons, never full-colour
-pills, and the filter itself only ever offers the seven public types (the
+pills, and the filter itself only ever offers public types (the
 chip's `data-value`/URL `?type=` is always a public type slug like `work`,
 never a specific type), narrowed to whichever are actually present among
 published entries.

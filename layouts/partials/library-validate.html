@@ -56,6 +56,7 @@
   {{- $enabled := .views.enabled -}}
   {{- if not $enabled }}{{ errorf "Library: Collection %q declares no views.enabled" $collId }}{{ end -}}
   {{- range $enabled }}{{ if not (in (slice "catalog" "images" "map") .) }}{{ errorf "Library: Collection %q enables unknown view %q" $collId . }}{{ end }}{{ end -}}
+  {{- if and .order (not (in (slice "shuffle" "alphabetical") .order)) }}{{ errorf "Library: Collection %q has unknown order %q (shuffle | alphabetical)" $collId .order }}{{ end -}}
   {{- if and .views.default (not (in $enabled .views.default)) }}{{ errorf "Library: Collection %q views.default %q is not in its own views.enabled" $collId .views.default }}{{ end -}}
 
   {{- /* Resolve + validate this Collection's own vocabulary — a pure data
