@@ -44,9 +44,12 @@
 --signal:var(--colorplan-{{ $slug }});--signal-ink:var(--colorplan-{{ $slug }});
 {{- end -}}
 
-{{- /* --signal-wash: section-only lookup in `backgrounds`. */ -}}
+{{- /* --signal-wash: lookup in `backgrounds` by section, or, for a
+       top-level page with no section (About), by its own content name. */ -}}
+{{- $washKey := .Section -}}
+{{- if and (not $washKey) .File }}{{ $washKey = .File.ContentBaseName }}{{ end -}}
 {{- $washSlug := "" -}}
-{{- with .Section }}{{ with index $pal.backgrounds . }}{{ $washSlug = . }}{{ end }}{{ end -}}
+{{- with $washKey }}{{ with index $pal.backgrounds . }}{{ $washSlug = . }}{{ end }}{{ end -}}
 {{- if $washSlug -}}
 --signal-wash:var(--colorplan-{{ $washSlug }});
 {{- end -}}

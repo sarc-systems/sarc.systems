@@ -1,4 +1,4 @@
-{{ define "body-class" }}page{{ end }}
+{{ define "body-class" }}page{{ with .File }} page-{{ .ContentBaseName }}{{ end }}{{ end }}
 
 {{ define "main" }}
 <article class="page-full">

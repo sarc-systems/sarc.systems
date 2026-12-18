@@ -37,6 +37,11 @@ projects:
 # warm-white --paper, so they read as "a different stock of paper" rather
 # than a saturated colour field, and stay legible regardless of header
 # colour, while remaining clearly distinct from each other.
+# Journal, Library and About share Real Grey, blended 75% into --paper in
+# layout.css: one neutral grey stock for the reading pages, against the
+# warm-white homepage. A section listed here also needs its body selector in
+# layout.css (body.journal / body.library / body.page-about).
 backgrounds:
-  journal: china-white
-  library: powder-green
+  journal: real-grey
+  library: real-grey
+  about: real-grey
