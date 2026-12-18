@@ -25,8 +25,11 @@ access:
 
 related:
   - {ref: homeostat, relation: discusses}
+  - {ref: ultrastability, relation: discusses}
+  - {ref: essential-variables, relation: discusses}
+  - {ref: adaptation, relation: discusses}
 
 draft: false
 ---
 
-[Ashby](/library/entry/w-ross-ashby/)'s book-length argument that adaptive behavior — in an animal's nervous system or a machine — is the behavior of an *ultrastable* system: one that responds to a disturbance not by a fixed corrective reflex but by reorganizing its own internal parameters until a stable, viable state is found again. Developed from the theoretical basis of his 1948 *[homeostat](/library/entry/homeostat/)*, the book gives adaptation a formal, mechanism-independent treatment — a foundation for describing brains, animals, and self-regulating machines in the same terms. First published by Chapman & Hall in 1952; this scan is the revised second edition (Wiley / Chapman & Hall, 1960).
+[Ashby](/library/entry/w-ross-ashby/)'s book-length argument that adaptive behavior — in an animal's nervous system or a machine — is the behavior of an *[ultrastable](/library/entry/ultrastability/)* system: one that responds to a disturbance not by a fixed corrective reflex but by reorganizing its own internal parameters until a stable state, with its [essential variables](/library/entry/essential-variables/) back within limits, is found again. Developed from the theoretical basis of his 1948 *[homeostat](/library/entry/homeostat/)*, the book gives [adaptation](/library/entry/adaptation/) a formal, mechanism-independent treatment — a foundation for describing brains, animals, and self-regulating machines in the same terms. First published by Chapman & Hall in 1952; this scan is the revised second edition (Wiley / Chapman & Hall, 1960).

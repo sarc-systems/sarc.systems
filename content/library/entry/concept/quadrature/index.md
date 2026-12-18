@@ -14,8 +14,7 @@ images: []
 
 access: []
 
-related:
-  - {ref: phase, relation: related-work}
+related: []
 
 draft: false
 ---

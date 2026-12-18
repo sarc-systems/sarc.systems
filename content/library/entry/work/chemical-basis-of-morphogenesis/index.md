@@ -28,8 +28,9 @@ access:
 
 related:
   - {ref: on-growth-and-form, relation: influenced-by}
+  - {ref: reaction-diffusion, relation: discusses}
 
 draft: false
 ---
 
-Turing's 1952 paper proposing that reaction–diffusion between chemical morphogens can generate the patterns of biological growth from an initially uniform state.
+Turing's 1952 paper proposing that [reaction–diffusion](/library/entry/reaction-diffusion/) between chemical morphogens can generate the patterns of biological growth from an initially uniform state.
