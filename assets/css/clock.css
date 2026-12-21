@@ -174,6 +174,11 @@
    one-solid-colour effect, so it's removed here (only here — everywhere
    else the footer still wants its normal separation from page content). */
 body.clock .site-footer { margin-top: 0; }
+/* <main> grows to fill a short page (base.css) but is not itself a flex
+   container, so .clock-page's own flex-grow never applied — on screens where
+   the whole square field fits (2x2 on phones/tablets) a bare band of page
+   background showed between the clock plate and the footer. */
+body.clock main { display: flex; flex-direction: column; }
 
 .clock-page {
   flex: 1 0 auto;
@@ -210,7 +215,10 @@ body.clock .site-footer { margin-top: 0; }
   width: 100%;
   height: var(--clock-tile-size);
   display: grid;
-  grid-template-columns: repeat(auto-fill, var(--clock-tile-size));
+  /* --clock-columns is set by clock-tile-layout.js — explicit, not
+     auto-fill, because each tile's orientation is computed from its row
+     and column, so the grid must flow at exactly that column count. */
+  grid-template-columns: repeat(var(--clock-columns, auto-fill), var(--clock-tile-size));
   grid-auto-rows: var(--clock-tile-size);
   justify-content: center;
   overflow: hidden;
@@ -226,7 +234,22 @@ body.clock .site-footer { margin-top: 0; }
    clip its own overflow, so this can actually spill into the next cell;
    only .clock-large-wrap's outer overflow:hidden clips the tiled field's
    own outer edge. */
-.clock-large-frame .clock-rune-stack { transform: scale(1.1); }
+.clock-large-frame .clock-rune-stack {
+  transform: rotate(var(--clock-tile-rotation, 0deg)) scale(1.1);
+}
+/* Fourfold rotational tiling — each 2x2 group turns clockwise about its
+   shared central vertex (0° 90° / 270° 180°). The orientation is fixed per
+   tile (clock-tile-layout.js sets data-clock-orientation from its row and
+   column) and turns the WHOLE rune stack — ink, accent/overprint offset and
+   all — about the tile's own centre, composed with the overscan scale
+   above. Never animated: there is deliberately no transition on transform.
+   The grid's 4x4 lattice maps onto itself under a quarter turn about the
+   tile centre, so every stroke endpoint still lands on a lattice point at
+   the tile boundary. Only the large tiles turn; the compact header clock
+   is never inside a .clock-large-frame. */
+.clock-large-frame[data-clock-orientation="90"]  { --clock-tile-rotation: 90deg; }
+.clock-large-frame[data-clock-orientation="180"] { --clock-tile-rotation: 180deg; }
+.clock-large-frame[data-clock-orientation="270"] { --clock-tile-rotation: 270deg; }
 
 /* --- Sound control — icon only, no words (layouts/partials/icon.html
    volume-off/-armed/-on; clock-audio.js swaps it per state). Shape carries

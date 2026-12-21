@@ -327,6 +327,178 @@ test("15. gatesForCell matches the gate truth table for every combination", func
   });
 });
 
+// --- 16. Fourfold rotational tiling (/clock/ tile field) ----------------------
+// Verified against the REAL glyph geometry (clock-svg.js componentPathD, so
+// half-sine curvature and A/B handedness are included), not just the
+// orientation table: every tile of a field is rendered in world coordinates
+// exactly as clock.css places it — rotate(θ) clockwise about the tile's own
+// centre — and the field is then checked for the symmetries claimed in
+// clock-tile-layout.js.
+var tileLayout = require(path.join(__dirname, "..", "assets", "js", "clock-tile-layout.js"));
+var svg = require(path.join(__dirname, "..", "assets", "js", "clock-svg.js"));
+
+test("16a. orientation table: clockwise 0/90/180/270 around each 2x2 group, from row and column", function () {
+  [2, 4, 6, 8, 10].forEach(function (columns) {
+    for (var i = 0; i < columns * columns; i++) {
+      var row = Math.floor(i / columns), col = i % columns;
+      var expected = row % 2 === 0 ? (col % 2 === 0 ? 0 : 90) : (col % 2 === 0 ? 270 : 180);
+      assert.strictEqual(tileLayout.orientationFor(i, columns), expected,
+        "columns=" + columns + " row=" + row + " col=" + col);
+    }
+  });
+  // The 4x4 field from the brief, read off row by row.
+  var field = [];
+  for (var i = 0; i < 16; i++) field.push(tileLayout.orientationFor(i, 4));
+  assert.deepStrictEqual(field, [0, 90, 0, 90, 270, 180, 270, 180, 0, 90, 0, 90, 270, 180, 270, 180]);
+});
+
+function pathPoints(d) {
+  return d.slice(1).split("L").map(function (p) {
+    var xy = p.split(",");
+    return { x: parseFloat(xy[0]), y: parseFloat(xy[1]) };
+  });
+}
+
+// Screen coordinates (y down): a clockwise quarter turn maps (u, v) -> (-v, u).
+function rotateCW(p, cx, cy, degrees) {
+  var u = p.x - cx, v = p.y - cy;
+  for (var k = 0; k < degrees / 90; k++) { var t = u; u = -v; v = t; }
+  return { x: cx + u, y: cy + v };
+}
+
+function key(p) { return Math.round(p.x * 100) + "," + Math.round(p.y * 100); }
+
+// World-space sample points of every lit stroke in a `columns`-wide square
+// field; the tile is svg.GRID units (the overscan scale makes the grid fill
+// the tile exactly). Returns an array of { row, col, pts }.
+function renderField(cells, columns) {
+  var T = svg.GRID, half = T / 2, tiles = [];
+  for (var i = 0; i < columns * columns; i++) {
+    var row = Math.floor(i / columns), col = i % columns;
+    var theta = tileLayout.orientationFor(i, columns);
+    var pts = [];
+    cells.forEach(function (cell, ci) {
+      ["a", "b"].forEach(function (comp) {
+        if (!cell[comp]) return;
+        pathPoints(svg.componentPathD(ci, comp, config.RUNE)).forEach(function (p) {
+          var r = rotateCW(p, half, half, theta);
+          pts.push({ x: col * T + r.x, y: row * T + r.y });
+        });
+      });
+    });
+    tiles.push({ row: row, col: col, pts: pts });
+  }
+  return tiles;
+}
+
+// True if the points of the given tiles are invariant under a quarter turn
+// (or `degrees`) about (cx, cy).
+function invariantUnder(tiles, cx, cy, degrees) {
+  var set = new Set(), rotated = new Set();
+  tiles.forEach(function (t) {
+    t.pts.forEach(function (p) {
+      set.add(key(p));
+      rotated.add(key(rotateCW(p, cx, cy, degrees)));
+    });
+  });
+  if (set.size !== rotated.size) return false;
+  for (var k of rotated) if (!set.has(k)) return false;
+  return true;
+}
+
+var SYMMETRY_STATES = [
+  0xffffffffn,                       // dense: every component lit
+  state.grayStateForBar(5n),         // sparse
+  state.grayStateForBar(123456789n), // intermediate
+  0x00000001n,                       // a single A component (most asymmetric tile)
+  0x8000000an
+];
+
+test("16b. every 2x2 group has exact fourfold rotational symmetry about its central vertex", function () {
+  var T = svg.GRID;
+  SYMMETRY_STATES.forEach(function (gray) {
+    var cells = state.cellsFromState(gray);
+    [2, 4, 6].forEach(function (columns) {
+      var tiles = renderField(cells, columns);
+      for (var gr = 0; gr < columns; gr += 2) {
+        for (var gc = 0; gc < columns; gc += 2) {
+          var group = tiles.filter(function (t) {
+            return t.row >= gr && t.row < gr + 2 && t.col >= gc && t.col < gc + 2;
+          });
+          assert.ok(invariantUnder(group, (gc + 1) * T, (gr + 1) * T, 90),
+            "state 0x" + gray.toString(16) + " columns=" + columns + " group at row " + gr + " col " + gc);
+        }
+      }
+    });
+  });
+});
+
+test("16c. field symmetry is p4: second C4 centre where groups meet, C2 at group edges, period 2 tiles", function () {
+  var T = svg.GRID;
+  var cells = state.cellsFromState(state.grayStateForBar(123456789n));
+  var tiles = renderField(cells, 4);
+  function block(r0, c0) {
+    return tiles.filter(function (t) { return t.row >= r0 && t.row < r0 + 2 && t.col >= c0 && t.col < c0 + 2; });
+  }
+  // Rows 1-2 x cols 1-2: the four groups' inner corners meet at (2T, 2T).
+  assert.ok(invariantUnder(block(1, 1), 2 * T, 2 * T, 90), "C4 where four groups meet");
+  // Rows 1-2 x cols 0-1 straddles a horizontal group edge: half turn only.
+  assert.ok(invariantUnder(block(1, 0), T, 2 * T, 180), "C2 at a group edge midpoint");
+  assert.ok(!invariantUnder(block(1, 0), T, 2 * T, 90), "and NOT C4 there");
+  // Translating by one whole group reproduces the field.
+  var a = new Set(block(0, 0).flatMap(function (t) { return t.pts.map(key); }));
+  block(2, 2).forEach(function (t) {
+    t.pts.forEach(function (p) { assert.ok(a.has(key({ x: p.x - 2 * T, y: p.y - 2 * T }))); });
+  });
+  // Sanity: a translational (all-0°) field is NOT C4 about a group centre
+  // for an asymmetric state — the test would catch a missing rotation.
+  var flat = state.cellsFromState(0x00000001n);
+  var flatPts = [0, 1, 2, 3].map(function (i) {
+    var row = Math.floor(i / 2), col = i % 2, pts = [];
+    pathPoints(svg.componentPathD(0, "a", config.RUNE)).forEach(function (p) {
+      pts.push({ x: col * T + p.x, y: row * T + p.y });
+    });
+    return { row: row, col: col, pts: flat[0].a ? pts : [] };
+  });
+  assert.ok(!invariantUnder(flatPts, T, T, 90), "translational tiling is not C4");
+});
+
+test("16d. rotation keeps every stroke endpoint on the tile's 4x4 lattice (boundary continuity)", function () {
+  var C = svg.CELL, half = svg.GRID / 2;
+  for (var ci = 0; ci < 16; ci++) {
+    ["a", "b"].forEach(function (comp) {
+      var pts = pathPoints(svg.componentPathD(ci, comp, config.RUNE));
+      [pts[0], pts[pts.length - 1]].forEach(function (end) {
+        [0, 90, 180, 270].forEach(function (theta) {
+          var r = rotateCW(end, half, half, theta);
+          assert.strictEqual(Math.round(r.x) % C, 0, "x on lattice");
+          assert.strictEqual(Math.round(r.y) % C, 0, "y on lattice");
+          assert.ok(Math.abs(r.x - Math.round(r.x)) < 1e-9 && Math.abs(r.y - Math.round(r.y)) < 1e-9);
+        });
+      });
+    });
+  }
+});
+
+test("16e. column count is always even (whole rotational groups), 2..10, at the tested viewports", function () {
+  // [viewport w, h, wrap width] — wrap = viewport minus .clock-page's
+  // clamp(1.2rem, 5vw, 3rem) side padding.
+  var expected = [
+    [1440, 900, 1344, 4], [1280, 720, 1184, 4], [1024, 768, 928, 4],
+    [768, 1024, 691.2, 2], [390, 844, 351, 2], [375, 667, 336.6, 2],
+    [1920, 1080, 1824, 4], [2560, 1440, 2464, 6], [844, 390, 759.6, 4]
+  ];
+  expected.forEach(function (v) {
+    assert.strictEqual(tileLayout.chooseColumns(v[2], v[1]), v[3], v[0] + "x" + v[1]);
+  });
+  for (var w = 100; w <= 6000; w += 37) {
+    [0, 300, 700, 1000, 1600].forEach(function (h) {
+      var c = tileLayout.chooseColumns(w, h);
+      assert.ok(c % 2 === 0 && c >= 2 && c <= 10, "w=" + w + " h=" + h + " -> " + c);
+    });
+  }
+});
+
 // --- report ------------------------------------------------------------------
 if (failures.length) {
   failures.forEach(function (f) {
