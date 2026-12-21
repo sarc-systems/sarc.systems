@@ -23,10 +23,10 @@
 {{- $typeLabel := "" }}{{ range $lib.types }}{{ if eq .type $type }}{{ $typeLabel = .label }}{{ end }}{{ end -}}
 {{- $sarc := .Params.library.sarc_work -}}
 
-{{- $creatorsHTML := trim (partial "library-creators.html" (dict "page" . "sep" ", ")) " " -}}
-{{- $creatorLabels := dict "manual" "Manufacturer" -}}
-{{- $creatorLabel := index $creatorLabels $type | default "Creator" -}}
-{{- with .Params.creators }}{{ if gt (len .) 1 }}{{ $creatorLabel = "Creators" }}{{ end }}{{ end -}}
+{{- /* Credits, labelled by role and entry type (Author, Designer,
+       Manufacturer, "Associated with" for concepts, …) — see
+       library-attribution.html. */ -}}
+{{- $attribution := partial "library-attribution.html" (dict "page" . "lib" $lib "pt" $ctx.pt) -}}
 {{- $year := "" }}{{ with .Params.year }}{{ $year = string . }}{{ else }}{{ if not .Date.IsZero }}{{ $year = string .Date.Year }}{{ end }}{{ end -}}
 
 {{- /* hosted file (an access item of kind hosted-file) */ -}}
@@ -69,7 +69,7 @@
       <div class="meta-row"><dt>Collections</dt><dd>{{ range $i, $m := . }}{{ if $i }}<span class="dot" aria-hidden="true">·</span> {{ end }}<a href="{{ printf "/library/%s/" $m.id | relURL }}">{{ $m.title }}</a>{{ end }}</dd></div>
       {{- end }}
       {{- with $typeLabel }}<div class="meta-row"><dt>Type</dt><dd>{{ if $filterRoot }}<a href="{{ (printf "%s?type=%s" $filterRoot $type) | relURL }}">{{ . }}</a>{{ else }}{{ . }}{{ end }}</dd></div>{{ end }}
-      {{- with $creatorsHTML }}<div class="meta-row"><dt>{{ $creatorLabel }}</dt><dd>{{ . | safeHTML }}</dd></div>{{ end }}
+      {{- range $attribution }}<div class="meta-row"><dt>{{ .label }}</dt><dd>{{ .html | safeHTML }}</dd></div>{{ end }}
       {{- with $year }}<div class="meta-row"><dt>Year</dt><dd>{{ . }}</dd></div>{{ end }}
       {{- if not .Date.IsZero }}<div class="meta-row"><dt>Date</dt><dd><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "02 January 2006" }}</time></dd></div>{{ end }}
       {{- with .Params.publisher }}<div class="meta-row"><dt>Publisher</dt><dd>{{ . }}</dd></div>{{ end }}

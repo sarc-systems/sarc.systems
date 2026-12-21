@@ -147,6 +147,34 @@ creator_roles:
   - label
   - publisher
 
+# How `creators` are LABELLED on an entry page (library-attribution.html) —
+# presentation only; the stored role is unchanged. Credits are grouped by
+# role, each group labelled [singular, plural]; a credit with no role reads
+# "Creator(s)". A role missing here falls back to its own name, capitalized.
+creator_role_labels:
+  author: [Author, Authors]
+  artist: [Artist, Artists]
+  composer: [Composer, Composers]
+  performer: [Performer, Performers]
+  director: [Director, Directors]
+  founder: [Founder, Founders]
+  lecturer: [Lecturer, Lecturers]
+  editor: [Editor, Editors]
+  researcher: [Researcher, Researchers]
+  designer: [Designer, Designers]
+  developer: [Developer, Developers]
+  manufacturer: [Manufacturer, Manufacturers]
+  organization: [Organization, Organizations]
+  label: [Label, Labels]
+  publisher: [Publisher, Publishers]
+
+# Public types whose `creators` are shown as "Associated with" rather than by
+# role — a broad concept (feedback, entropy) has people closely tied to it,
+# not an inventor; labelling them "Creator"/"Researcher" would claim an
+# origination the data doesn't assert. On a person's page these entries are
+# listed as "Associated Concepts", never among their "Works".
+associated_public_types: [concept]
+
 # Controlled editorial relationship types (`related[].relation`). Creator
 # attribution uses `creators`, never `related` — so there is deliberately no
 # designed-by/manufactured-by/developed-by here (see creator_roles above).

@@ -23,6 +23,11 @@
 {{- with $id -}}
   {{- $works := slice -}}
   {{- $groups := slice -}}
+  {{- /* Entries of an "associated" public type (concepts — see
+         data/library.yaml associated_public_types and
+         library-attribution.html) credit this entry as associated with
+         them, not as their maker: listed separately, never as Works. */ -}}
+  {{- $associated := slice -}}
   {{- range site.RegularPages -}}
     {{- $p := . -}}
     {{- if $p.Params.library.id -}}
@@ -32,7 +37,10 @@
         {{- $srcType := "" }}{{ with $p.Params.library }}{{ $srcType = .type }}{{ end -}}
         {{- $pCtx := partial "library-page-context.html" $p -}}
         {{- $entry := dict "page" $p "coll" $pCtx.coll -}}
-        {{- if in (slice "group" "organization") (index $pCtx.pt.typeOf $srcType) -}}
+        {{- $srcPublic := index $pCtx.pt.typeOf $srcType -}}
+        {{- if in ($pCtx.lib.associated_public_types | default (slice "concept")) $srcPublic -}}
+          {{- $associated = $associated | append $entry -}}
+        {{- else if in (slice "group" "organization") $srcPublic -}}
           {{- $groups = $groups | append $entry -}}
         {{- else -}}
           {{- $works = $works | append $entry -}}
@@ -43,6 +51,14 @@
   {{- with $works -}}
   <section class="library-relations" aria-labelledby="works-h">
     <h2 id="works-h" class="library-relations-head">Works in the Library</h2>
+    <ul class="library-records">
+      {{- range . }}{{ partial "library-record.html" . }}{{ end }}
+    </ul>
+  </section>
+  {{- end -}}
+  {{- with $associated -}}
+  <section class="library-relations" aria-labelledby="associated-h">
+    <h2 id="associated-h" class="library-relations-head">Associated Concepts in the Library</h2>
     <ul class="library-records">
       {{- range . }}{{ partial "library-record.html" . }}{{ end }}
     </ul>

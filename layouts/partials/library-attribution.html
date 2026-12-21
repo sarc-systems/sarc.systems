@@ -1,0 +1,56 @@
+{{- /* Attribution rows for an entry page's metadata list — how `creators`
+       are LABELLED, never what they claim (the stored data is untouched).
+
+       - An entry whose public type is in the vocabulary's
+         `associated_public_types` (default: concept) gets ONE row,
+         "Associated with": people tied to a broad idea are not its
+         inventors (Wiener and feedback).
+       - Otherwise credits are grouped by `role`, in order of first
+         appearance, each group labelled from `creator_role_labels`
+         ([singular, plural]; a role without a label is capitalized; a
+         credit with no role reads "Creator(s)") — "Author", "Designer",
+         "Manufacturer", "Founder" and "Director" as separate rows, so one
+         person holding two roles is never listed twice in one row.
+       - No `creators` at all: the legacy manufacturer/creator/authors
+         strings, as library-creators.html already falls back to.
+
+       A name whose `ref` resolves to a published entry links to it.
+       Returns a slice of {label, html}.
+       Call: {{ $rows := partial "library-attribution.html" (dict "page" . "lib" $lib "pt" $ctx.pt) }} */ -}}
+{{- $page := .page -}}
+{{- $lib := .lib -}}
+{{- $publicType := index .pt.typeOf $page.Params.library.type -}}
+{{- $assocTypes := $lib.associated_public_types | default (slice "concept") -}}
+{{- $labels := $lib.creator_role_labels | default dict -}}
+{{- $isAssoc := in $assocTypes $publicType -}}
+{{- $order := slice -}}
+{{- $groups := dict -}}
+{{- $seen := dict -}}
+{{- range $page.Params.creators -}}
+  {{- $key := cond $isAssoc "_associated" (.role | default "_none") -}}
+  {{- $who := printf "%s|%s" $key (.ref | default .name) -}}
+  {{- if not (index $seen $who) -}}
+    {{- $seen = merge $seen (dict $who true) -}}
+    {{- $html := .name | htmlEscape -}}
+    {{- with .ref }}{{ with (where site.RegularPages "Params.library.id" .) }}{{ $html = printf "<a href=\"%s\">%s</a>" (index . 0).RelPermalink $html }}{{ end }}{{ end -}}
+    {{- if not (in $order $key) }}{{ $order = $order | append $key }}{{ end -}}
+    {{- $groups = merge $groups (dict $key ((index $groups $key | default slice) | append $html)) -}}
+  {{- end -}}
+{{- end -}}
+{{- $rows := slice -}}
+{{- range $order -}}
+  {{- $names := index $groups . -}}
+  {{- $many := gt (len $names) 1 -}}
+  {{- $label := "" -}}
+  {{- if eq . "_associated" }}{{ $label = "Associated with" -}}
+  {{- else if eq . "_none" }}{{ $label = cond $many "Creators" "Creator" -}}
+  {{- else }}{{ with index $labels . }}{{ $label = index . (cond $many 1 0) }}{{ else }}{{ $label = humanize . }}{{ end -}}
+  {{- end -}}
+  {{- $rows = $rows | append (dict "label" $label "html" (delimit $names ", ")) -}}
+{{- end -}}
+{{- if not $page.Params.creators -}}
+  {{- with $page.Params.manufacturer }}{{ $rows = $rows | append (dict "label" "Manufacturer" "html" (htmlEscape .)) }}
+  {{- else }}{{ with $page.Params.creator }}{{ $rows = $rows | append (dict "label" "Creator" "html" (htmlEscape .)) }}
+  {{- else }}{{ with $page.Params.authors }}{{ $rows = $rows | append (dict "label" (cond (gt (len .) 1) "Authors" "Author") "html" (htmlEscape (delimit . ", "))) }}{{ end }}{{ end }}{{ end -}}
+{{- end -}}
+{{- return $rows -}}

@@ -366,6 +366,13 @@ labelled by the inverse (`data/library.yaml` `relation_inverse`, e.g. a
 composer's `part-of GRM` shows as *Member* on GRM) — so declare an affiliation
 once, on either side. Creator attribution uses `creators`, never `related`.
 Partials: `library-{creators,works,related}.html`.
+**Attribution labels are presentation, not data** (`library-attribution.html`):
+an entry page groups `creators` by `role`, labelled from `data/library.yaml`
+`creator_role_labels` (Author, Designer, Manufacturer, Founder, …; no role →
+Creator). Public types in `associated_public_types` (concept) get one
+"Associated with" row instead — a concept has associated people, not an
+inventor — and appear on a person's page under "Associated Concepts in the
+Library", never among their Works. Don't change a stored role to fix a label.
 
 **Landing** (`layouts/library/list.html`): intro → **View**/**Filters**
 (`.library-controls` — Type/Subject, Clear, result count, and the View switch
