@@ -3,12 +3,12 @@ title: "About"
 summary: "The Studio for Advanced Research in Cybernetics (SARC)"
 ---
 
-**SARC** is an independent studio for the design, construction, and documentation of experimental systems
+**SARC** is an independent studio for the design, construction, exploration, and documentation of experimental systems
 — instruments, control structures, and computational processes made audible.
 
 ## This site
 
-- **[Journal]({{< relref "journal" >}})** — dated records of SARC activity: worklogs, experiments, field
+- **[Journal]({{< relref "journal" >}})** — dated records of SARC activity: worklogs, experiments, announcements, field
   notes, videos, and essays tied to a particular moment. Once published, an entry is not rewritten.
 - **[Library]({{< relref "library" >}})** — curated references and precedents that inform SARC's work.
 - **Systems** — living documentation of the systems built at SARC, updated as those systems change. Not
@@ -17,9 +17,7 @@ summary: "The Studio for Advanced Research in Cybernetics (SARC)"
 ## Library
 
 The Library holds material with a concrete relationship to SARC's work — precedents, references,
-instruments, documents, people, and organizations connected to specific systems and lines of work. It is
-curated, not comprehensive: not a discography, an encyclopedia, or a catalog of things the studio happens
-to find interesting.
+instruments, documents, people, and organizations connected to specific systems and lines of work.
 
 The Library is organized into Collections, distinguished by purpose rather than subject matter:
 
