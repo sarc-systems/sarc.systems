@@ -404,7 +404,13 @@ keep the server-rendered weight → sort_title → title order instead.
 `data/library/collections.yaml`; Map for References, Catalog for Manuals).
 View state is `?view=catalog|images|map` in the URL; an absent or invalid
 `view` resolves to the Collection's default, and `library-filter.js` writes
-`view=` only when it differs from that default.
+`view=` only when it differs from that default — or when the visitor chose
+it deliberately (clicked a View button, or arrived with an explicit `?view=`),
+which is always written so a reload/shared link at another width keeps it.
+**Responsive default:** an optional `views.default_narrow` (References:
+`images`) replaces `views.default` at phone widths (`max-width: 34rem`, the
+same breakpoint as library.css) — resolved **once at page load**, only for an
+absent `?view=`, never re-evaluated on resize; validated like `default`.
 One script (`library-filter.js`) owns View/Type/Subject state, filters both
 result collections, and updates a view-aware result count (`"N entries · M
 with images"` in Images view; `"0 images among N matching entries"` when none

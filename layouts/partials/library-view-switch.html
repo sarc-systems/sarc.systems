@@ -26,9 +26,13 @@
 {{- $coll := partial "library-resolve-collection.html" . -}}
 {{- $enabled := slice "catalog" "images" "map" -}}
 {{- $defaultView := "map" -}}
+{{- $defaultNarrow := "" -}}
 {{- with $coll.views -}}
   {{- with .enabled }}{{ $enabled = . }}{{ end -}}
   {{- with .default }}{{ $defaultView = . }}{{ end -}}
+  {{- /* Optional phone-width default (collections.yaml views.default_narrow),
+         applied client-side at load only — see library-filter.js. */ -}}
+  {{- with .default_narrow }}{{ if in $enabled . }}{{ $defaultNarrow = . }}{{ end }}{{ end -}}
 {{- end -}}
 {{- $defs := slice (dict "id" "map" "label" "Map") (dict "id" "images" "label" "Images") (dict "id" "catalog" "label" "Catalog") -}}
 {{- /* Projections (docs/library-v2.md § 6.2/§ 6.4) — every Collection has
@@ -49,7 +53,7 @@
 {{- end -}}
 {{- if not $projList }}{{ $projList = slice (dict "id" "all" "title" "All Entries" "views" (slice "catalog" "images" "map") "default_view" "catalog") }}{{ $projDefault = "all" }}{{ end -}}
 {{- if gt (len $enabled) 1 }}
-<fieldset class="rf-facet library-view-switch" data-view-switch data-views-enabled='{{ jsonify $enabled }}' data-views-default="{{ $defaultView }}">
+<fieldset class="rf-facet library-view-switch" data-view-switch data-views-enabled='{{ jsonify $enabled }}' data-views-default="{{ $defaultView }}"{{ with $defaultNarrow }} data-views-default-narrow="{{ . }}"{{ end }}>
   <legend>View</legend>
   {{- range $defs }}{{ if in $enabled .id }}
   <button type="button" class="rf-chip{{ if eq .id $defaultView }} is-active{{ end }}" data-library-view="{{ .id }}" aria-pressed="{{ if eq .id $defaultView }}true{{ else }}false{{ end }}">{{ .label }}</button>

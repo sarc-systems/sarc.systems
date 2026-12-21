@@ -44,6 +44,13 @@
   views:
     enabled: [catalog, images, map]
     default: map
+    # Optional responsive default: at phone widths (the same 34rem
+    # breakpoint library.css uses) the Map is a dense cluster of tiny
+    # points, so a visit with no ?view= opens Images there instead.
+    # Resolved once at page load by library-filter.js — an explicit ?view=
+    # or a View the visitor clicks always wins, and resizing never switches
+    # View. Omit to use `default` at every width.
+    default_narrow: images
   # Every Collection has an implicit `all` Projection (identity transform,
   # no context Entries added) even if not listed here — see
   # docs/library-v2.md § 6.2. `default` names which Projection loads with

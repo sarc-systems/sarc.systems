@@ -245,6 +245,11 @@
    see library-map-view.html: this used to sit inside #library-map as a
    caption strip, which read as if the map were rendering into the same
    section as its own instructions. */
+.library-map-hint--touch { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .library-map-hint--pointer { display: none; }
+  .library-map-hint--touch { display: inline; }
+}
 .library-map-hint {
   margin: 0.5rem 0 0;
   font-family: var(--font-mono);
@@ -654,6 +659,22 @@
      directly), so the Images view grid shrinks to match at the same
      breakpoint instead of silently disagreeing with the Catalog thumbnail. */
   :root { --library-thumbnail-size: 104px; }
+  /* The Map's canvas takes every touch for pan/pinch (touch-action: none),
+     so on a phone a 44rem-tall map left almost no page to scroll past it
+     with. Shorter here — the graph still fits its own box (library-map.js
+     fits to whatever size the container is) and there is always page
+     above or below it to drag. svh (with a vh fallback) ignores the
+     mobile URL bar's show/hide. */
+  .library-map { height: 58vh; height: clamp(20rem, 58svh, 44rem); }
+}
+
+/* Touch targets: the chips and the Filter disclosure are ~22px tall at
+   desktop density — fine for a mouse, under the 24px WCAG 2.2 minimum and
+   fiddly for a finger. Same look, taller hit area, on touch devices and
+   phone widths only. */
+@media (pointer: coarse), (max-width: 34rem) {
+  .rf-chip { min-height: 2.25rem; padding-inline: 0.75em; }
+  .rf-head { padding: 0.55rem 0; }
 }
 
 /* --- Library root: Collection-summary records ----------------------------

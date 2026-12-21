@@ -66,6 +66,21 @@
   }
   if (viewsEnabled.indexOf(viewsDefault) === -1) viewsDefault = viewsEnabled[0] || "catalog";
 
+  // Responsive default (collections.yaml `views.default_narrow`, e.g.
+  // Images for References at phone widths, where the Map is a dense
+  // cluster of tiny points). Resolved ONCE, here, at page load — never on
+  // resize — so rotating or resizing a window can't switch the View out
+  // from under a visitor. It only ever stands in for an ABSENT ?view=: an
+  // explicit ?view= in the URL, or any View the visitor clicks (see
+  // viewExplicit below), always wins. 34rem matches library.css's own
+  // phone breakpoint.
+  var NARROW_QUERY = "(max-width: 34rem)";
+  var narrowDefault = viewSwitch && viewSwitch.dataset.viewsDefaultNarrow;
+  if (narrowDefault && viewsEnabled.indexOf(narrowDefault) !== -1 &&
+      window.matchMedia && window.matchMedia(NARROW_QUERY).matches) {
+    viewsDefault = narrowDefault;
+  }
+
   // Projections (docs/library-v2.md § 6.2/§ 6.4) — every Collection has at
   // least the implicit "all" Projection; library-view-switch.html always
   // emits `data-projections` (a JSON array of {id, title, views,
@@ -178,6 +193,12 @@
   // writes ?view= when it differs from that default.
   var sel = { type: [], subject: [], shelf: [] };
   var view = viewsDefault;
+  // True once the View was chosen deliberately — a valid ?view= in the URL,
+  // or a View button click. A deliberate View is always written to the URL
+  // (even when it equals this visit's default), so a reload or a shared
+  // link opened at a different width keeps it rather than falling back to
+  // that width's responsive default.
+  var viewExplicit = false;
   var projection = defaultProjectionId;
 
   function setView(v) {
@@ -327,11 +348,11 @@
     if (sel.subject.length) params.set("subject", sel.subject.join(","));
     if (sel.shelf.length) params.set("shelf", sel.shelf.join(","));
     if (projection !== defaultProjectionId) params.set("projection", projection);
-    // Write ?view= only when it differs from the Collection's default View —
-    // the default stays implicit (a clean URL), and it's whichever View the
-    // Collection declares (map for references, catalog for a Catalog-only
-    // Collection), not a hardcoded one.
-    if (view !== viewsDefault) params.set("view", view);
+    // Write ?view= when it differs from this visit's default View (the
+    // Collection's own, or its phone-width default_narrow — see above) or
+    // when it was chosen deliberately (viewExplicit); an untouched default
+    // stays implicit, keeping the URL clean.
+    if (view !== viewsDefault || viewExplicit) params.set("view", view);
     // `select` (the Map view's node selection) is owned entirely by
     // library-map.js — never read into `sel` here — but this rewrite must
     // still carry it forward, or toggling a filter chip / view button would
@@ -355,6 +376,7 @@
     // setView clamps to the effective View set, so an absent/invalid/
     // disallowed ?view= falls back to the Collection default here.
     setView(params.get("view") || "");
+    viewExplicit = params.get("view") === view;
   }
 
   chips.forEach(function (c) {
@@ -380,6 +402,7 @@
     b.addEventListener("click", function () {
       if (b.dataset.libraryView === view) return;
       setView(b.dataset.libraryView);
+      viewExplicit = true;
       toURL(true);
       apply(false);
     });

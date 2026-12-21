@@ -94,5 +94,7 @@
        page text — not sharing a box with the canvas, which previously read
        as if the map were rendering "into" the same section as its own
        caption. */}}
-<p class="library-map-hint">Drag to pan, scroll to zoom, hover or click a point to focus it, click its card to open it.</p>
+{{- /* Two phrasings, chosen by CSS media query (no JS): touch screens have
+       no hover and zoom by pinching (library-map.js updatePinch()). */ -}}
+<p class="library-map-hint"><span class="library-map-hint--pointer">Drag to pan, scroll to zoom, hover or click a point to focus it, click its card to open it.</span><span class="library-map-hint--touch">Drag to pan, pinch to zoom, tap a point to focus it, tap its card to open it. The Catalog lists every entry.</span></p>
 <p class="library-map-empty" id="library-map-empty" hidden>No relationships among the matching entries.</p>

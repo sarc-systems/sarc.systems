@@ -58,6 +58,7 @@
   {{- range $enabled }}{{ if not (in (slice "catalog" "images" "map") .) }}{{ errorf "Library: Collection %q enables unknown view %q" $collId . }}{{ end }}{{ end -}}
   {{- if and .order (not (in (slice "shuffle" "alphabetical") .order)) }}{{ errorf "Library: Collection %q has unknown order %q (shuffle | alphabetical)" $collId .order }}{{ end -}}
   {{- if and .views.default (not (in $enabled .views.default)) }}{{ errorf "Library: Collection %q views.default %q is not in its own views.enabled" $collId .views.default }}{{ end -}}
+  {{- if and .views.default_narrow (not (in $enabled .views.default_narrow)) }}{{ errorf "Library: Collection %q views.default_narrow %q is not in its own views.enabled" $collId .views.default_narrow }}{{ end -}}
 
   {{- /* Resolve + validate this Collection's own vocabulary — a pure data
          check (data/library/vocabularies/*.yaml is always present
