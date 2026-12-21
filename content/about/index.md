@@ -8,28 +8,27 @@ summary: "The Studio for Advanced Research in Cybernetics (SARC)"
 
 ## This site
 
-- **[Journal]({{< relref "journal" >}})** — dated records of SARC activity: worklogs, experiments, announcements, field
-  notes, videos, and essays tied to a particular moment. Once published, an entry is not rewritten.
-- **[Library]({{< relref "library" >}})** — curated references and precedents that inform SARC's work.
-- **Systems** — living documentation of the systems built at SARC, updated as those systems change. Not
-  yet public.
+- **[Journal]({{< relref "journal" >}})** — dated records of SARC activity: worklogs, experiments, videos, essays,
+  and field notes, each tied to a particular moment. Once published, an entry is not rewritten.
+- **[Library]({{< relref "library" >}})** — references and documentation with a concrete relationship to SARC's work.
+
+Forthcoming:
+
+- **Systems** — living documentation of the systems built at SARC, revised as those systems change. Until it
+  opens, that work is recorded in the Journal.
 
 ## Library
 
-The Library holds material with a concrete relationship to SARC's work — precedents, references,
-instruments, documents, people, and organizations connected to specific systems and lines of work.
+Music, cybernetics, mathematics, computation, instrument design, and perception sit together in the Library on
+purpose — the relationships between those domains are part of what it is for. Subjects and declared
+relationships, not separate sections, are the ways into a particular area.
 
-The Library is organized into Collections, distinguished by purpose rather than subject matter:
+Its Collections are distinguished by purpose rather than subject:
 
-- **References** — what informs the work: the works, people, concepts, institutions, and systems that
-  inform and contextualize SARC.
-- **Manuals** — what supports the work: technical documentation.
-- **Recordings** — what the work produces: audio works made or published by SARC.
-
-Music, cybernetics, mathematics, computation, instrument design, and perception sit together in
-References on purpose — the relationships between those domains are part of what the Library is for.
-Subjects and relationships, not separate Collections, are the ways into a particular area. An entry can
-belong to more than one Collection, and an entry in one Collection can relate to entries in another.
+- **[References]({{< relref "/library/references" >}})** — what informs the work: works, people, concepts,
+  institutions, and systems.
+- **[Manuals]({{< relref "/library/manuals" >}})** — what supports it: technical documentation.
+- **Recordings** — what it produces: audio works made or published by SARC. Forthcoming.
 
 ## Elsewhere
 
