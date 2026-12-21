@@ -106,11 +106,17 @@ timeout = "60s"
     clock-compose = "/clock/compose/"
 
 # ---------------------------------------------------------------------------
-# Outputs — home also emits RSS (full journal feed) alongside HTML.
+# Outputs — ONE public feed: /journal/index.xml (Journal entries only, full
+# content; layouts/partials/journal-feed.xml). /index.xml renders the same
+# items as a compatibility mirror for existing subscribers but is never
+# advertised. Taxonomy/term pages emit no feeds — per-topic feeds would only
+# compete with the one subscription that matters.
 # ---------------------------------------------------------------------------
 [outputs]
   home = ["HTML", "RSS"]
   section = ["HTML", "RSS"]
+  taxonomy = ["HTML"]
+  term = ["HTML"]
 
 [services]
   [services.rss]

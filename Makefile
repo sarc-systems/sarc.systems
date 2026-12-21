@@ -9,9 +9,11 @@ HUGO ?= hugo
 dev:
 	$(HUGO) server -D -F --navigateToChanged
 
-## build — production build (minified, correct baseURL)
+## build — production build (minified, correct baseURL). Cleans public/
+## first so `make check` validates exactly what CI would ship, never files
+## left over from an earlier draft/dev build.
 build:
-	$(HUGO) --gc --minify
+	$(HUGO) --gc --minify --cleanDestinationDir
 
 ## test-clock — pure-logic unit tests for the SARC Eternal Clock
 ## (scripts/test-clock.js). No test runner, no npm dependency.
@@ -47,7 +49,11 @@ clock-compose:
 check: build test-clock clock-scores-validate clock-compose-test
 	@echo "==> Checking internal links and required outputs"
 	@test -f public/index.html        || { echo "FAIL: no index.html"; exit 1; }
-	@test -f public/index.xml         || { echo "FAIL: no RSS feed"; exit 1; }
+	@test -f public/index.xml         || { echo "FAIL: no root RSS mirror"; exit 1; }
+	@test -f public/journal/index.xml || { echo "FAIL: no journal RSS feed"; exit 1; }
+	@# The feed is Journal entries only, each with a real publication date.
+	@! grep -q ' 0001 ' public/journal/index.xml public/index.xml || { echo "FAIL: undated item in RSS feed"; exit 1; }
+	@! grep -o '<item><title>[^<]*</title><link>[^<]*' public/index.xml public/journal/index.xml | grep -v '<link>https://sarc.systems/journal/' || { echo "FAIL: non-Journal item in RSS feed"; exit 1; }
 	@test -f public/sitemap.xml       || { echo "FAIL: no sitemap"; exit 1; }
 	@test -f public/journal/index.html|| { echo "FAIL: no journal index"; exit 1; }
 	@test -f public/clock/index.html  || { echo "FAIL: no clock page"; exit 1; }

@@ -1,0 +1,53 @@
+{{- /*
+  The one public subscription feed: published Journal entries only, newest
+  first, full content. Rendered at /journal/index.xml (canonical — the footer
+  link and every page's autodiscovery <link> point here) and mirrored at
+  /index.xml so anyone already subscribed to the root feed keeps working
+  (GitHub Pages can't redirect it). Both carry identical items; only the
+  journal feed is ever advertised. Library entries, About, the clock etc.
+  have no meaningful publication date and never belong in a feed.
+
+  Context: the page being rendered (home or the journal section).
+*/ -}}
+{{- $journal := site.GetPage "/journal" -}}
+{{- $pages := where site.RegularPages "Section" "journal" -}}
+{{- $pages = $pages.ByDate.Reverse -}}
+{{- $limit := site.Config.Services.RSS.Limit -}}
+{{- if ge $limit 1 }}{{ $pages = $pages | first $limit }}{{ end -}}
+{{- $base := strings.TrimSuffix "/" site.BaseURL -}}
+{{- $feedTitle := "SARC Journal" -}}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>{{ $feedTitle }}</title>
+    <link>{{ $journal.Permalink }}</link>
+    <description>{{ $journal.Params.summary | default site.Params.description }}</description>
+    <language>{{ site.Language.Locale | default "en-US" }}</language>
+    <generator>Hugo</generator>
+    {{- with $pages }}
+    <lastBuildDate>{{ (index . 0).Lastmod.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>
+    {{- end }}
+    {{- with .OutputFormats.Get "RSS" }}
+    <atom:link href="{{ .Permalink }}" rel="self" type="application/rss+xml"/>
+    {{- end }}
+    {{- range $pages }}
+    {{- /* Full content for readers. Bundle resources (posters, figures,
+           srcset candidates) render root-relative; make them absolute so
+           they resolve outside the site. Off-site URLs are untouched. */ -}}
+    {{- $html := .Content -}}
+    {{- $html = replaceRE `(src|href|poster|srcset)="/([^/])` (printf `$1="%s/$2` $base) $html -}}
+    {{- $html = replaceRE `(\d+w), /([^/])` (printf `$1, %s/$2` $base) $html }}
+    <item>
+      <title>{{ .Title }}</title>
+      <link>{{ .Permalink }}</link>
+      <guid isPermaLink="true">{{ .Permalink }}</guid>
+      <pubDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
+      {{- range .Params.topics }}
+      <category>{{ . }}</category>
+      {{- end }}
+      <description>{{ .Params.summary | default .Summary | plainify }}</description>
+      <content:encoded>{{ printf "<![CDATA[%s]]>" ($html | replaceRE `\]\]>` `]]]]><![CDATA[>`) | safeHTML }}</content:encoded>
+    </item>
+    {{- end }}
+  </channel>
+</rss>

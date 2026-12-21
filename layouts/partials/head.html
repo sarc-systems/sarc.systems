@@ -28,10 +28,11 @@
 {{- $css = $css | fingerprint -}}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}"{{ if hugo.IsProduction }} integrity="{{ $css.Data.Integrity }}"{{ end }}>
 
-{{- /* Feeds. */ -}}
-{{ range .AlternativeOutputFormats -}}
-  <link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ $.Site.Title }}">
-{{ end -}}
+{{- /* Feed autodiscovery: the one public feed (Journal), advertised from
+       every page — never the /index.xml compatibility mirror. */ -}}
+{{ with site.GetPage "/journal" }}{{ with .OutputFormats.Get "RSS" -}}
+  <link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="SARC Journal">
+{{ end }}{{ end -}}
 
 {{- /* Favicon (SVG mark glyph; drop a PNG/ICO in static/ to override). */ -}}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
