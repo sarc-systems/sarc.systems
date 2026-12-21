@@ -3,7 +3,7 @@ title: "Analog Construction of a Hypercube Projection"
 date: 2026-12-20T19:45:35-07:00
 summary: "drawing a square, cube and hypercube with a Serge modular synthesizer"
 entry_type: "worklog"        # worklog | video | essay | announcement | field-note
-topics: []
+topics: [control-voltage, oscilloscope, geometry, serge]
 projects: []
 series: []                   # optional
 youtube: ""                  # optional video URL
