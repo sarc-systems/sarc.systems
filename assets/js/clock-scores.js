@@ -1,6 +1,6 @@
-// clock-scores.js — SARC Eternal Clock: just-intonation ratio math + canonical
-// score resolution/validation. Pure functions only (no DOM, no AudioContext,
-// no filesystem) — the same code path runs in the browser (production /clock/
+// clock-scores.js — SARC Eternal Clock: exact ratio math, Pythagorean tuning
+// (stored ratio -> sounding ratio), canonical score resolution/validation.
+// Pure functions only (no DOM, no AudioContext, no filesystem) — the same code path runs in the browser (production /clock/
 // audio, the /clock/compose/ editor), in the local save-bridge server
 // (scripts/clock-compose-server.js), and in plain-Node tests/validators, same
 // dual-module pattern as clock-config.js/clock-state.js.
@@ -132,15 +132,116 @@
     return set;
   }
 
+  // --- Tuning (stored ratio -> sounding ratio) --------------------------------
+  // The ratios in data/clock_scores.json stay the canonical SYMBOLIC record
+  // of each composition (authored in 5- and 7-limit just-intonation
+  // spelling) — never rewritten. They SOUND in Pythagorean tuning: strictly
+  // 3-limit, the nine stored pitch classes re-spelled as nine consecutive
+  // positions on one chain of pure fifths, Db-Ab-Eb-Bb-F-C-G-D-A (3^-5 ..
+  // 3^3). Pitch classes already on that chain (1/1, 9/8, 4/3, 3/2) are
+  // unchanged; the 5- and 7-limit ones move by a comma. This replaced the
+  // original just-intonation sound in Dec 2026 (some JI dyads were sour).
+  //
+  // Mapping is by pitch class: a stored ratio is folded into [1, 2) with an
+  // exact power-of-two octave count, the class is looked up, and the same
+  // octave displacement is reapplied (8/15 -> 16/15 @ -1 -> 128/243). All
+  // arithmetic stays exact until soundingFrequency. A pitch class outside the
+  // table is never quantized to a neighbour — it keeps its stored value (and
+  // auditTuning below reports it).
+
+  // Keys are stored (JI) pitch classes in [1, 2); values exact 3-limit ratios.
+  var PYTHAGOREAN_PITCH_CLASSES = {
+    "1/1": "1/1",       // C   3^0
+    "16/15": "256/243", // Db  3^-5   (90.22 c)
+    "9/8": "9/8",       // D   3^2
+    "6/5": "32/27",     // Eb  3^-3   (294.13 c)
+    "4/3": "4/3",       // F   3^-1
+    "3/2": "3/2",       // G   3^1
+    "8/5": "128/81",    // Ab  3^-4   (792.18 c)
+    "5/3": "27/16",     // A   3^3    (905.87 c)
+    "7/4": "16/9"       // Bb  3^-2   (996.09 c)
+  };
+
+  // Folds a ratio string into its pitch class in [1, 2) plus a whole-octave
+  // count, exactly (integer doubling only). "8/15" -> {pitchClass: "16/15",
+  // octave: -1}; "10/3" -> {"5/3", +1}; "2/1" -> {"1/1", +1}. Null if malformed.
+  function pitchClassOf(str) {
+    var r = parseRatio(str);
+    if (!r) return null;
+    var num = r.num, den = r.den, octave = 0;
+    while (num >= 2 * den) { den *= 2; octave++; }
+    while (num < den) { num *= 2; octave--; }
+    return { pitchClass: toRatioString(num, den), octave: octave };
+  }
+
+  // True if `str`'s pitch class has a Pythagorean mapping.
+  function isMappedRatio(str) {
+    var pc = pitchClassOf(str);
+    return !!(pc && PYTHAGOREAN_PITCH_CLASSES[pc.pitchClass]);
+  }
+
+  // The exact sounding ratio string for a stored ratio. Unmapped or
+  // malformed input is returned unchanged (malformed still resolves to NaN
+  // downstream), never approximated.
+  function soundingRatio(str) {
+    var pc = pitchClassOf(str);
+    if (!pc) return str;
+    var mapped = PYTHAGOREAN_PITCH_CLASSES[pc.pitchClass];
+    if (!mapped) return str;
+    return applyOctave(mapped, pc.octave);
+  }
+
+  // Final resolution stage — the only place a sounding ratio becomes a float.
+  function soundingFrequency(str, referenceFrequency) {
+    return referenceFrequency * ratioValue(soundingRatio(str));
+  }
+
+  // One step's pair of oscillator frequencies from a score record. The single
+  // call both production (clock-audio.js) and the editor (clock-compose.js)
+  // make, so the two can never resolve the same score differently.
+  function stepFrequencies(record, step, referenceFrequency) {
+    return {
+      freqA: soundingFrequency(record.a[step], referenceFrequency),
+      freqB: soundingFrequency(record.b[step], referenceFrequency)
+    };
+  }
+
+  // Read-only report of every distinct stored ratio (corpus scores plus the
+  // pitch-class x octave vocabulary) that has no Pythagorean mapping. Each
+  // such ratio keeps its stored value when played. Used by
+  // scripts/validate-clock-scores.js and the tests.
+  function auditTuning(raw) {
+    var seen = {};
+    var unmapped = {};
+    function visit(str, where) {
+      seen[str] = true;
+      if (isMappedRatio(str)) return;
+      (unmapped[str] = unmapped[str] || []).push(where);
+    }
+    var scores = (raw && raw.scores) || {};
+    Object.keys(scores).forEach(function (token) {
+      ["a", "b"].forEach(function (lane) {
+        (scores[token][lane] || []).forEach(function (str, i) { visit(str, token + "." + lane + "[" + i + "]"); });
+      });
+    });
+    buildVocabulary(raw && raw.pitchClasses, raw && raw.octaveOffsets).forEach(function (e) {
+      visit(e.ratio, "vocabulary (" + e.base + " @ oct " + e.octave + ")");
+    });
+    return {
+      distinct: Object.keys(seen).length,
+      unmapped: Object.keys(unmapped).map(function (ratio) { return { ratio: ratio, where: unmapped[ratio] }; })
+    };
+  }
+
   // --- Score resolution (canonical ratio strings -> playable frequencies) ----
 
   // `lane` is an array of 16 canonical ratio strings (score.a or score.b).
-  // Returns an array of 16 finite positive Hz values. Assumes validated input
-  // (see validateCorpus below) — production/editor code should never call
-  // this on unvalidated data.
+  // Returns an array of 16 finite positive (sounding) Hz values. Assumes
+  // validated input (see validateCorpus below) — production/editor code
+  // should never call this on unvalidated data.
   function resolveLane(lane, referenceFrequency) {
     return lane.map(function (ratioStr) {
-      return referenceFrequency * ratioValue(ratioStr);
+      return soundingFrequency(ratioStr, referenceFrequency);
     });
   }
 
@@ -251,6 +352,13 @@
     applyOctave: applyOctave,
     buildVocabulary: buildVocabulary,
     vocabularySet: vocabularySet,
+    PYTHAGOREAN_PITCH_CLASSES: PYTHAGOREAN_PITCH_CLASSES,
+    pitchClassOf: pitchClassOf,
+    isMappedRatio: isMappedRatio,
+    soundingRatio: soundingRatio,
+    soundingFrequency: soundingFrequency,
+    stepFrequencies: stepFrequencies,
+    auditTuning: auditTuning,
     resolveLane: resolveLane,
     resolveScore: resolveScore,
     validateScoreRecord: validateScoreRecord,

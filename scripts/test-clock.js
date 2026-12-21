@@ -499,6 +499,155 @@ test("16e. column count is always even (whole rotational groups), 2..10, at the 
   }
 });
 
+// --- 17. Pythagorean tuning: stored ratio -> sounding ratio ------------------
+var fsT = require("fs");
+var scoresT = require(path.join(__dirname, "..", "assets", "js", "clock-scores.js"));
+var SCORES_PATH = path.join(__dirname, "..", "data", "clock_scores.json");
+function loadCorpus() { return JSON.parse(fsT.readFileSync(SCORES_PATH, "utf8")); }
+
+// Every distinct ratio the tuning layer can meet: all score data plus the
+// full pitch-class x octave vocabulary.
+function allStoredRatios(raw) {
+  var set = {};
+  Object.keys(raw.scores).forEach(function (t) {
+    ["a", "b"].forEach(function (lane) { raw.scores[t][lane].forEach(function (r) { set[r] = true; }); });
+  });
+  scoresT.buildVocabulary(raw.pitchClasses, raw.octaveOffsets).forEach(function (e) { set[e.ratio] = true; });
+  return Object.keys(set);
+}
+
+function onlyFactors2and3(n) {
+  while (n % 2 === 0) n /= 2;
+  while (n % 3 === 0) n /= 3;
+  return n === 1;
+}
+
+var EXPECTED_PYTHAGOREAN = [
+  // [stored JI class, Pythagorean class, cents]
+  ["1/1", "1/1", 0.00], ["16/15", "256/243", 90.22], ["9/8", "9/8", 203.91],
+  ["6/5", "32/27", 294.13], ["4/3", "4/3", 498.04], ["3/2", "3/2", 701.96],
+  ["8/5", "128/81", 792.18], ["5/3", "27/16", 905.87], ["7/4", "16/9", 996.09]
+];
+
+test("17a. all nine pitch-class mappings are exact (and match their cents)", function () {
+  assert.strictEqual(Object.keys(scoresT.PYTHAGOREAN_PITCH_CLASSES).length, 9);
+  EXPECTED_PYTHAGOREAN.forEach(function (row) {
+    assert.strictEqual(scoresT.PYTHAGOREAN_PITCH_CLASSES[row[0]], row[1]);
+    assert.strictEqual(scoresT.soundingRatio(row[0]), row[1], row[0]);
+    var cents = 1200 * Math.log2(scoresT.ratioValue(row[1]));
+    assert.strictEqual(cents.toFixed(2), row[2].toFixed(2), row[0] + " cents");
+  });
+});
+
+test("17b. Pythagorean classes are nine consecutive fifths, 3^-5 (Db) .. 3^3 (A)", function () {
+  var got = Object.keys(scoresT.PYTHAGOREAN_PITCH_CLASSES).map(function (k) { return scoresT.PYTHAGOREAN_PITCH_CLASSES[k]; }).sort();
+  var chain = [];
+  for (var k = -5; k <= 3; k++) {
+    var num = k >= 0 ? Math.pow(3, k) : 1, den = k >= 0 ? 1 : Math.pow(3, -k);
+    chain.push(scoresT.pitchClassOf(num + "/" + den).pitchClass);
+  }
+  assert.deepStrictEqual(got, chain.slice().sort());
+});
+
+test("17c. octave displacement is preserved above and below the reference octave", function () {
+  [["16/15", "256/243"], ["8/15", "128/243"], ["32/15", "512/243"],
+   ["7/4", "16/9"], ["7/8", "8/9"], ["7/2", "32/9"],
+   ["5/3", "27/16"], ["5/6", "27/32"], ["10/3", "27/8"]].forEach(function (pair) {
+    assert.strictEqual(scoresT.soundingRatio(pair[0]), pair[1], pair[0]);
+  });
+  EXPECTED_PYTHAGOREAN.forEach(function (row) {
+    for (var oct = -4; oct <= 4; oct++) {
+      var stored = scoresT.applyOctave(row[0], oct);
+      assert.deepStrictEqual(scoresT.pitchClassOf(stored), { pitchClass: row[0], octave: oct }, stored);
+      assert.strictEqual(scoresT.soundingRatio(stored), scoresT.applyOctave(row[1], oct), stored);
+    }
+  });
+});
+
+test("17d. unison, octaves, fourths and fifths (any octave) sound exactly as stored", function () {
+  var REF = config.REFERENCE_FREQUENCY;
+  ["1/1", "4/3", "3/2"].forEach(function (pc) {
+    for (var oct = -4; oct <= 4; oct++) {
+      var r = scoresT.applyOctave(pc, oct);
+      assert.strictEqual(scoresT.soundingRatio(r), r);
+      assert.strictEqual(scoresT.soundingFrequency(r, REF), REF * scoresT.ratioValue(r));
+    }
+  });
+});
+
+test("17e. the reference frequency is preserved (1/1 = 1024 / CLOCK_SECONDS)", function () {
+  var REF = config.REFERENCE_FREQUENCY;
+  assert.strictEqual(REF, 1024 / config.CLOCK_SECONDS);
+  assert.strictEqual(scoresT.soundingFrequency("1/1", REF), REF);
+  assert.strictEqual(scoresT.soundingFrequency("2/1", REF), 2 * REF);
+  assert.strictEqual(scoresT.soundingFrequency("1/2", REF), REF / 2);
+});
+
+test("17f. every pitch in the score data and vocabulary has a Pythagorean mapping", function () {
+  var raw = loadCorpus();
+  var audit = scoresT.auditTuning(raw);
+  assert.deepStrictEqual(audit.unmapped, [], "unexpected ratios " + JSON.stringify(audit.unmapped));
+  Object.keys(raw.scores).forEach(function (t) {
+    var resolved = scoresT.resolveScore(raw.scores[t], config.REFERENCE_FREQUENCY);
+    resolved.a.concat(resolved.b).forEach(function (f) { assert.ok(Number.isFinite(f) && f > 0, t); });
+  });
+});
+
+test("17g. production and editor resolve through the same shared call", function () {
+  var raw = loadCorpus();
+  var REF = config.REFERENCE_FREQUENCY;
+  Object.keys(raw.scores).forEach(function (t) {
+    var rec = raw.scores[t];
+    var resolved = scoresT.resolveScore(rec, REF);
+    for (var i = 0; i < 16; i++) {
+      var f = scoresT.stepFrequencies(rec, i, REF);
+      assert.strictEqual(f.freqA, resolved.a[i]);
+      assert.strictEqual(f.freqB, resolved.b[i]);
+      assert.strictEqual(f.freqA, REF * scoresT.ratioValue(scoresT.soundingRatio(rec.a[i])));
+    }
+  });
+  // The two browser-only call sites (not loadable in Node) must both go
+  // through stepFrequencies, never their own REF * ratioValue arithmetic.
+  var audioSrc = fsT.readFileSync(path.join(__dirname, "..", "assets", "js", "clock-audio.js"), "utf8");
+  var composeSrc = fsT.readFileSync(path.join(__dirname, "..", "assets", "js", "clock-compose.js"), "utf8");
+  assert.strictEqual((audioSrc.match(/scoresModule\.stepFrequencies\(/g) || []).length, 1, "production step");
+  assert.strictEqual((composeSrc.match(/scoresModule\.stepFrequencies\(/g) || []).length, 2, "editor sequence + audition");
+  [audioSrc, composeSrc].forEach(function (src) {
+    assert.ok(!/REFERENCE_FREQUENCY\s*\*\s*scoresModule\.ratioValue/.test(src), "no direct frequency arithmetic");
+  });
+});
+
+test("17h. every sounding ratio contains only factors of 2 and 3, in lowest terms", function () {
+  allStoredRatios(loadCorpus()).forEach(function (r) {
+    var s = scoresT.parseRatio(scoresT.soundingRatio(r));
+    assert.ok(onlyFactors2and3(s.num) && onlyFactors2and3(s.den), r + " -> " + s.num + "/" + s.den);
+    assert.ok(scoresT.isCanonicalRatio(s.num + "/" + s.den));
+  });
+});
+
+test("17i. unexpected ratios are preserved as stored and reported, never quantized", function () {
+  ["11/8", "7/5", "11/16", "13/4"].forEach(function (r) {
+    assert.strictEqual(scoresT.soundingRatio(r), r);
+    assert.ok(!scoresT.isMappedRatio(r));
+  });
+  var fake = { pitchClasses: { core: ["1/1"] }, octaveOffsets: [0],
+    scores: { x: { authored: true, a: ["11/8"].concat(Array(15).fill("1/1")), b: Array(16).fill("3/2") } } };
+  assert.deepStrictEqual(scoresT.auditTuning(fake).unmapped, [{ ratio: "11/8", where: ["x.a[0]"] }]);
+});
+
+test("17j. tuning never mutates stored scores", function () {
+  var raw = loadCorpus();
+  var pristine = loadCorpus();
+  (function deepFreeze(o) { Object.freeze(o); Object.keys(o).forEach(function (k) { if (o[k] && typeof o[k] === "object") deepFreeze(o[k]); }); })(raw);
+  scoresT.auditTuning(raw);
+  Object.keys(raw.scores).forEach(function (t) {
+    scoresT.resolveScore(raw.scores[t], config.REFERENCE_FREQUENCY);
+    for (var i = 0; i < 16; i++) scoresT.stepFrequencies(raw.scores[t], i, config.REFERENCE_FREQUENCY);
+  });
+  assert.deepStrictEqual(raw, pristine);
+  assert.deepStrictEqual(loadCorpus(), pristine, "data/clock_scores.json unchanged on disk");
+});
+
 // --- report ------------------------------------------------------------------
 if (failures.length) {
   failures.forEach(function (f) {

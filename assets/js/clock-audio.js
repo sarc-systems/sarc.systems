@@ -69,12 +69,14 @@
     var theme = config.THEMES[themeIndex];
     var score = scoresData.scores[theme.token];
     var cell = cells[i];
+    // Pythagorean sounding pitches — same resolver the editor uses.
+    var freqs = scoresModule.stepFrequencies(score, i, config.REFERENCE_FREQUENCY);
     return {
       cellIndex: i,
       a: !!cell.a,
       b: !!cell.b,
-      freqA: config.REFERENCE_FREQUENCY * scoresModule.ratioValue(score.a[i]),
-      freqB: config.REFERENCE_FREQUENCY * scoresModule.ratioValue(score.b[i])
+      freqA: freqs.freqA,
+      freqB: freqs.freqB
     };
   }
 

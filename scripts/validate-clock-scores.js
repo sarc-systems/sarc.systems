@@ -65,6 +65,19 @@ console.log("Authored:             " + authoredCount);
 console.log("Placeholder:          " + placeholderCount);
 console.log("Vocabulary size:      " + scoresModule.buildVocabulary(raw.pitchClasses, raw.octaveOffsets).length);
 
+// Tuning audit (report only — never fails the build): every distinct stored
+// ratio, in the scores and the vocabulary, should belong to a pitch class the
+// Pythagorean table maps. An unmapped one is played at its stored value, not
+// quantized.
+var tuningAudit = scoresModule.auditTuning(raw);
+console.log("Pythagorean-mapped:   " + (tuningAudit.distinct - tuningAudit.unmapped.length) + " / " + tuningAudit.distinct + " distinct ratios");
+if (tuningAudit.unmapped.length) {
+  console.warn("WARN: " + tuningAudit.unmapped.length + " ratio(s) have no Pythagorean mapping (played as stored):");
+  tuningAudit.unmapped.forEach(function (u) {
+    console.warn("  - " + u.ratio + " at " + u.where.slice(0, 4).join(", ") + (u.where.length > 4 ? " (+" + (u.where.length - 4) + " more)" : ""));
+  });
+}
+
 if (result.errors.length) {
   console.error("\nFAIL: " + result.errors.length + " error(s):");
   result.errors.forEach(function (e) { console.error("  - " + e); });

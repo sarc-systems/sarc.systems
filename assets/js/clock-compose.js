@@ -82,6 +82,11 @@
   var isPlaying = false;
   var audioGraph = null; // { Tone, voice, sequence }
 
+  // CLOCK-mode gate hold: when set, CLOCK mode reads this frozen snapshot of
+  // the live Gray-code cells instead of sampling the clock every step, so the
+  // material can be auditioned without the pattern changing every bar.
+  var heldCells = null;
+
   // --- DOM ----------------------------------------------------------------------
   var el = {
     live: page.querySelector(".cc-live"),
@@ -93,7 +98,8 @@
     unsavedIndicator: document.getElementById("cc-unsaved-indicator"),
     picker: document.getElementById("cc-picker"),
     pickerList: document.getElementById("cc-picker-list"),
-    playBtn: page.querySelector("[data-cc-play]")
+    playBtn: page.querySelector("[data-cc-play]"),
+    holdBtn: page.querySelector("[data-cc-hold]")
   };
 
   function setStatus(text, tone) {
@@ -112,16 +118,45 @@
     themeModule.applyTheme(page, themeIndexForToken(token));
   }
 
+  // --- Tuning display helpers ------------------------------------------------------
+  // Scores store JI-spelled ratios; they SOUND Pythagorean
+  // (scoresModule.soundingRatio). The editor shows both, and only ever saves
+  // the stored one.
+
+  // Signed cents from the stored ratio to its sounding ratio (display only).
+  function centsShift(stored, sounding) {
+    var c = 1200 * Math.log2(scoresModule.ratioValue(sounding) / scoresModule.ratioValue(stored));
+    if (Math.abs(c) < 0.005) return "0.00";
+    return (c > 0 ? "+" : "\u2212") + Math.abs(c).toFixed(2);
+  }
+
   // --- Rendering: selected-color readout -------------------------------------------
   function renderSelectedInfo() {
     var idx = themeIndexForToken(selectedToken);
     var name = colorNameBySlug[selectedToken] || selectedToken;
     var record = workingCopy(selectedToken);
-    el.selectedInfo.innerHTML =
-      "<dt>Color</dt><dd>" + name + "</dd>" +
-      "<dt>Token</dt><dd>" + selectedToken + "</dd>" +
-      "<dt>Position</dt><dd>" + (idx + 1) + " / " + THEMES.length + "</dd>" +
-      "<dt>Status</dt><dd>" + (isUnsaved(selectedToken) ? "unsaved" : (record.authored ? "authored" : "placeholder")) + "</dd>";
+    var stored = record[selectedCell.lane][selectedCell.step];
+    var sounding = scoresModule.soundingRatio(stored);
+    var soundingText = sounding === stored ? sounding + " (as stored)" : sounding + " (" + centsShift(stored, sounding) + " \u00a2)";
+    if (!scoresModule.isMappedRatio(stored)) soundingText = stored + " (no Pythagorean mapping \u2014 as stored)";
+    var rows = [
+      ["Color", name],
+      ["Token", selectedToken],
+      ["Position", (idx + 1) + " / " + THEMES.length],
+      ["Status", isUnsaved(selectedToken) ? "unsaved" : (record.authored ? "authored" : "placeholder")],
+      ["Cell", selectedCell.lane.toUpperCase() + " \u00b7 " + String(selectedCell.step + 1).padStart(2, "0")],
+      ["Stored", stored],
+      ["Sounding", soundingText]
+    ];
+    el.selectedInfo.textContent = "";
+    rows.forEach(function (row) {
+      var dt = document.createElement("dt");
+      var dd = document.createElement("dd");
+      dt.textContent = row[0];
+      dd.textContent = row[1];
+      el.selectedInfo.appendChild(dt);
+      el.selectedInfo.appendChild(dd);
+    });
   }
 
   // --- Rendering: 16 x 2 grid -------------------------------------------------------
@@ -177,7 +212,7 @@
         var ratio = record[lane][step];
         var cell = cellEl(lane, step);
         var isSelected = selectedCell.lane === lane && selectedCell.step === step;
-        cell.textContent = ratio;
+        renderCellContent(cell, ratio);
         cell.classList.toggle("is-selected", isSelected);
         cell.classList.toggle("is-out-of-vocab", !VOCAB_SET[ratio]);
         // Roving tabindex — exactly one cell (the selected one) is reachable
@@ -188,6 +223,30 @@
         cell.tabIndex = isSelected ? 0 : -1;
       }
     });
+  }
+
+  // Upper line: the stored (saved, symbolic) ratio. Lower line: the
+  // Pythagorean ratio it actually sounds as.
+  function renderCellContent(cell, ratio) {
+    var sounding = scoresModule.soundingRatio(ratio);
+    var mapped = scoresModule.isMappedRatio(ratio);
+    cell.textContent = "";
+    var storedEl = document.createElement("span");
+    storedEl.className = "cc-cell-stored";
+    storedEl.textContent = ratio;
+    var soundingEl = document.createElement("span");
+    soundingEl.className = "cc-cell-sounding";
+    var hidden = document.createElement("span");
+    hidden.className = "visually-hidden";
+    hidden.textContent = " sounds ";
+    soundingEl.appendChild(hidden);
+    soundingEl.appendChild(document.createTextNode(mapped ? sounding : "?"));
+    cell.title = "stored " + ratio + " \u00b7 sounds " + sounding +
+      (mapped ? "" : " (no Pythagorean mapping \u2014 as stored)");
+    cell.classList.toggle("is-retuned", sounding !== ratio);
+    cell.classList.toggle("is-unmapped", !mapped);
+    cell.appendChild(storedEl);
+    cell.appendChild(soundingEl);
   }
 
   // --- Rendering: palette overview --------------------------------------------------
@@ -253,6 +312,7 @@
   function selectCell(lane, step) {
     selectedCell = { lane: lane, step: step };
     renderGrid();
+    renderSelectedInfo();
     var cell = cellEl(lane, step);
     if (cell) cell.focus();
   }
@@ -321,8 +381,13 @@
       btn.setAttribute("role", "option");
       btn.setAttribute("aria-selected", entry.ratio === current ? "true" : "false");
       btn.setAttribute("data-category", entry.category);
+      var sounding = scoresModule.soundingRatio(entry.ratio);
       btn.innerHTML =
         '<span class="cc-picker-ratio">' + entry.ratio + "</span>" +
+        // Sounding ratio column; the stored value (left, what gets saved)
+        // stays visually primary.
+        '<span class="cc-picker-sounding">' +
+        (sounding === entry.ratio ? "=" : "sounds " + sounding) + "</span>" +
         '<span class="cc-picker-category">' + entry.category + " · oct " + (entry.octave > 0 ? "+" + entry.octave : entry.octave) + "</span>";
       btn.addEventListener("click", function () {
         setCellRatio(pickerOpenFor.lane, pickerOpenFor.step, entry.ratio);
@@ -390,8 +455,8 @@
   function auditionCell(lane, step, dyad) {
     ensureAudio().then(function (graph) {
       var record = workingCopy(selectedToken);
-      var freqA = config.REFERENCE_FREQUENCY * scoresModule.ratioValue(record.a[step]);
-      var freqB = config.REFERENCE_FREQUENCY * scoresModule.ratioValue(record.b[step]);
+      var freqs = scoresModule.stepFrequencies(record, step, config.REFERENCE_FREQUENCY);
+      var freqA = freqs.freqA, freqB = freqs.freqB;
       var now = graph.Tone.now();
       var noteDuration = config.ENVELOPE.decay;
       if (dyad) {
@@ -414,7 +479,7 @@
     // shows how the SELECTED score would sound gated by whatever the actual
     // Eternal Clock is doing right now, not a re-creation of the clock's own
     // bar timing (see todo_clock.txt).
-    var cells = stateModule.cellsFromNow(Date.now(), config.SARC_EPOCH_MS);
+    var cells = heldCells || stateModule.cellsFromNow(Date.now(), config.SARC_EPOCH_MS);
     var cell = cells[step];
     return { a: !!cell.a, b: !!cell.b };
   }
@@ -429,10 +494,9 @@
         // Reads selectedToken live, every step — a color change (or a pitch
         // edit) takes effect on the very next step, not at a phrase boundary.
         var record = workingCopy(selectedToken);
-        var freqA = config.REFERENCE_FREQUENCY * scoresModule.ratioValue(record.a[step]);
-        var freqB = config.REFERENCE_FREQUENCY * scoresModule.ratioValue(record.b[step]);
+        var freqs = scoresModule.stepFrequencies(record, step, config.REFERENCE_FREQUENCY);
         var gates = gatesForStep(step);
-        synth.triggerStep(graph.voice, time, freqA, freqB, gates.a, gates.b, noteDuration);
+        synth.triggerStep(graph.voice, time, freqs.freqA, freqs.freqB, gates.a, gates.b, noteDuration);
         Tone.Draw.schedule(function () {
           highlightStep(step, gates);
         }, time);
@@ -480,6 +544,19 @@
       if (b) b.classList.remove("is-gate-active");
       lastHighlighted = null;
     }
+  }
+
+  // --- Gate hold ------------------------------------------------------------------------
+  function setGateHold(on) {
+    if (on) {
+      var now = Date.now();
+      heldCells = stateModule.cellsFromNow(now, config.SARC_EPOCH_MS);
+      setStatus("CLOCK gates held at bar " + stateModule.barIndexFromNow(now, config.SARC_EPOCH_MS) + (playMode === "clock" ? "." : " (applies in CLOCK mode)."));
+    } else {
+      heldCells = null;
+      setStatus("CLOCK gates follow the live clock again.");
+    }
+    el.holdBtn.setAttribute("aria-pressed", on ? "true" : "false");
   }
 
   // --- Copy / paste ------------------------------------------------------------------
@@ -597,6 +674,7 @@
   el.playBtn.addEventListener("click", function () {
     if (isPlaying) stopPlayback(); else startPlayback();
   });
+  el.holdBtn.addEventListener("click", function () { setGateHold(heldCells === null); });
   page.querySelector("[data-cc-save]").addEventListener("click", save);
   page.querySelector("[data-cc-revert]").addEventListener("click", revert);
   page.querySelector("[data-cc-prev]").addEventListener("click", function () { stepColor(-1); });

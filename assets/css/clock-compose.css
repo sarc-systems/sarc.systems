@@ -165,7 +165,19 @@
   font-weight: 600;
 }
 .cc-cell.is-gate-active { outline: 2px solid currentColor; outline-offset: -2px; }
-.cc-cell.is-out-of-vocab::after { content: " *"; opacity: 0.6; }
+.cc-cell.is-out-of-vocab .cc-cell-stored::after { content: " *"; opacity: 0.6; }
+/* Two lines per cell: stored ratio (saved) over sounding ratio (tuning
+   display only, smaller and fainter so the stored value stays primary). */
+.cc-cell-stored,
+.cc-cell-sounding { display: block; }
+.cc-cell-sounding { font-size: 0.8em; opacity: 0.55; }
+.cc-cell.is-retuned .cc-cell-sounding { opacity: 0.9; }
+.cc-grid-legend {
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  opacity: 0.7;
+  margin: 0;
+}
 
 /* --- Copy/paste ------------------------------------------------------------ */
 .cc-copypaste { display: flex; flex-wrap: wrap; gap: 0.4rem; }
@@ -242,6 +254,7 @@
 .cc-picker-option:focus-visible { background: var(--paper-2); }
 .cc-picker-option.is-current { font-weight: 600; }
 .cc-picker-option .cc-picker-category { opacity: 0.55; }
+.cc-picker-option .cc-picker-sounding { opacity: 0.8; margin-left: auto; }
 .cc-picker-option[data-category="color"] .cc-picker-ratio { font-style: italic; }
 
 @media (max-width: 40rem) {
