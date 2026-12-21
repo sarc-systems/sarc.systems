@@ -81,12 +81,36 @@
 }
 .dot { color: var(--gray-2); }
 
+/* Index thumbnail: the entry's own lead image, small and square, at the
+   right edge of the row. Only entries with `image` get the extra column. */
+.entry-has-thumb .entry-link {
+  grid-template-columns: 9rem 1fr 7.5rem;
+  grid-template-areas:
+    "date  kicker  thumb"
+    "date  title   thumb"
+    "date  summary thumb";
+}
+.entry-thumb {
+  grid-area: thumb;
+  align-self: start;
+  width: 7.5rem;
+  height: 7.5rem;
+  object-fit: cover;
+  background: var(--paper-2);
+}
+
 @media (max-width: 34rem) {
-  .entry-link {
+  .entry-link,
+  .entry-has-thumb .entry-link {
     grid-template-columns: 1fr;
     grid-template-areas: "date" "kicker" "title" "summary";
     gap: 0.3rem;
   }
+  .entry-has-thumb .entry-link {
+    grid-template-columns: 1fr 4.5rem;
+    grid-template-areas: "date thumb" "kicker thumb" "title thumb" "summary summary";
+  }
+  .entry-thumb { width: 4.5rem; height: 4.5rem; }
   .entry-title { font-size: var(--t-md); }
 }
 
@@ -143,6 +167,8 @@
   padding-inline: clamp(1.2rem, 5vw, 3rem);
 }
 .entry-lead-figure img { width: 100%; height: auto; display: block; }
+/* Square/portrait leads: keep the whole image on screen. */
+.entry-lead-tall img { width: auto; max-width: 100%; max-height: 80vh; }
 
 /* --- Figures ------------------------------------------------------------- */
 .figure {

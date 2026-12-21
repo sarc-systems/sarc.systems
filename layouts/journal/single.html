@@ -18,11 +18,12 @@
   {{- with .Params.image }}
     {{- with ($.Resources.GetMatch .) }}
       {{- $img := . }}
-      {{- $small := (.Resize "800x q82").RelPermalink }}
-      {{- $large := (.Resize "1600x q82").RelPermalink }}
-    <figure class="entry-lead-figure">
-      <img src="{{ $small }}"
-           srcset="{{ $small }} 800w, {{ $large }} 1600w"
+      {{- /* Never upscale: the large size is capped at the source width. */}}
+      {{- $small := .Resize (printf "%dx q82" (cond (gt .Width 800) 800 .Width)) }}
+      {{- $large := .Resize (printf "%dx q82" (cond (gt .Width 1600) 1600 .Width)) }}
+    <figure class="entry-lead-figure{{ if ge .Height .Width }} entry-lead-tall{{ end }}">
+      <img src="{{ $small.RelPermalink }}"
+           srcset="{{ $small.RelPermalink }} {{ $small.Width }}w, {{ $large.RelPermalink }} {{ $large.Width }}w"
            sizes="(min-width: 60rem) 60rem, 100vw"
            width="{{ $img.Width }}" height="{{ $img.Height }}"
            alt="{{ $.Params.image_alt | default $.Title }}" loading="eager" decoding="async">

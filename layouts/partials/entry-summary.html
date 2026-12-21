@@ -1,6 +1,10 @@
 {{- /* One journal entry as it appears in a chronological index.
-       Format: date / entry-type · project / title / summary. */ -}}
-<li class="entry">
+       Format: date / entry-type · project / title / summary, plus a small
+       square thumbnail of the entry's own lead image (`image`) when it has
+       one. The thumbnail is decorative (alt="") — the title names the link. */ -}}
+{{- $thumb := "" -}}
+{{- with .Params.image }}{{ with $.Resources.GetMatch . }}{{ $thumb = .Fill "240x240 Center q80" }}{{ end }}{{ end -}}
+<li class="entry{{ if $thumb }} entry-has-thumb{{ end }}">
   <a class="entry-link" href="{{ .RelPermalink }}">
     <time class="entry-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "02 Jan 2006" | upper }}</time>
     <span class="entry-kicker">
@@ -11,5 +15,6 @@
     </span>
     <span class="entry-title">{{ .Title }}</span>
     {{- with .Params.summary }}<span class="entry-summary">{{ . }}</span>{{ end -}}
+    {{- with $thumb }}<img class="entry-thumb" src="{{ .RelPermalink }}" width="120" height="120" alt="" loading="lazy" decoding="async">{{ end -}}
   </a>
 </li>

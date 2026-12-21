@@ -97,7 +97,11 @@ Sonifying the Computation of Pi
 A clocked computational process whose intermediate state becomes control voltage.
 ```
 
-No card grids, no stock-image thumbnails, no commercial editorial layout.
+No card grids, no stock-image thumbnails, no commercial editorial layout. An
+entry with a lead image (`image`, plus `image_alt`) shows it full-width at the
+top of the entry (square/portrait leads capped to the viewport) and as one
+small square thumbnail at the right of its index row — its own image, never a
+stock or placeholder one; entries without `image` get no thumbnail column.
 
 Single entries support: title, date, updated date, entry type, topics, project,
 optional lead image, long-form text, figures with captions, YouTube embed,
