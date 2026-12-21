@@ -3,7 +3,7 @@
 
 HUGO ?= hugo
 
-.PHONY: dev build check new-post video deploy clean colorplan mark library-image-audit library-structural-report library-covers test-clock clock-pattern-events clock-scores-validate clock-compose-test clock-compose
+.PHONY: dev build check new-post video image deploy clean colorplan mark library-image-audit library-structural-report library-covers test-clock clock-pattern-events clock-scores-validate clock-compose-test clock-compose
 
 ## dev — local server with drafts and future-dated posts
 dev:
@@ -54,6 +54,8 @@ check: build test-clock clock-scores-validate clock-compose-test
 	@# Flag any relref/ref failures Hugo left in the HTML, plus obvious broken hrefs.
 	@! grep -rl "ZgotmplZ\|HAHAHUGO" public >/dev/null 2>&1 || { echo "FAIL: template error markers in output"; exit 1; }
 	@# Video belongs on media.sarc.systems (make video), never in the repo or the Pages build.
+	@# Photos with GPS location must never be published (bundle images ship as-is). See `make image`.
+	@! find content static assets -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.tif' -o -iname '*.tiff' -o -iname '*.heic' \) -print0 | xargs -0 magick identify -format '%[EXIF:GPSLatitude]|%i\n' 2>/dev/null | grep -v '^|' | grep . || { echo "FAIL: images above carry GPS location — run them through 'make image'"; exit 1; }
 	@! find content static assets -type f \( -iname '*.mp4' -o -iname '*.mov' -o -iname '*.m4v' -o -iname '*.webm' \) 2>/dev/null | grep . || { echo "FAIL: video files above must go through 'make video', not the repo"; exit 1; }
 	@echo "OK: build and basic checks passed"
 
@@ -71,6 +73,14 @@ new-post:
 ## usage: make video SRC=~/Desktop/IMG_1234.MOV POST=content/journal/2026/my-entry [NAME=first-light] [AUDIO=0] [POSTER_AT=2.5]
 video:
 	@AUDIO="$(AUDIO)" POSTER_AT="$(POSTER_AT)" scripts/publish-video.sh "$(SRC)" "$(POST)" "$(NAME)"
+
+## image — prepare a phone photo for a post bundle: HEIC/any -> sRGB JPEG,
+## long side <= 2400 px, ALL metadata (incl. GPS) stripped; prints the figure
+## shortcode. Bundle images are committed to the public repo, so never copy a
+## photo straight in. Requires: ImageMagick.
+## usage: make image SRC=images/IMG_0981.jpeg POST=content/journal/2026/my-entry [NAME=bench-wide]
+image:
+	@scripts/prepare-image.sh "$(SRC)" "$(POST)" "$(NAME)"
 
 ## deploy — validate locally, then push main to publish. GitHub Actions builds
 ## and deploys to GitHub Pages (.github/workflows/deploy.yml). Deploy from main.

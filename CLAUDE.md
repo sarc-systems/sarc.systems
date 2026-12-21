@@ -120,6 +120,18 @@ optional revision note.
   `class="wide|full"`. Portrait clips render narrower. Never hand-written —
   `make video` prints the line to paste. See Video below.
 
+## Photos
+
+Bundle images are committed to the public repo and published as-is beside
+Hugo's resized copies, so a phone photo is never copied straight into a
+bundle. `make image SRC=<file> POST=<bundle> [NAME=…]`
+(`scripts/prepare-image.sh`, ImageMagick): any format incl. HEIC → JPEG,
+orientation baked in, converted from its embedded profile (often Display P3)
+to sRGB (Hugo's resizes drop ICC profiles), long side ≤ 2400 px, **all**
+metadata stripped; prints the `figure` shortcode. `/images/` is the gitignored
+inbox for exports. `make check` fails if any image under `content/`,
+`static/` or `assets/` carries GPS EXIF.
+
 ## Video
 
 Self-hosted journal video lives on **Bunny.net**, served from

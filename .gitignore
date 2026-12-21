@@ -26,6 +26,10 @@ deploy.env
 *.m4v
 *.webm
 
+# /images/ is the local inbox for photos exported from Photos; `make image`
+# writes clean copies into the post bundle.
+/images/
+
 # OS / editor cruft
 .DS_Store
 *.swp

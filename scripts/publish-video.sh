@@ -118,8 +118,12 @@ fi
 IN="$SRC"
 if [ "$HDR" = 1 ]; then
   echo "==> HDR source ($TRC) — tone-mapping to SDR with avconvert ($AV_PRESET)"
-  avconvert --source "$SRC" --preset "$AV_PRESET" --output "$WORK/sdr.mov" --replace >/dev/null \
-    || die "avconvert failed on $SRC"
+  # avconvert prints "completed with error:0." even on success: show its
+  # output only when it fails.
+  if ! AVLOG=$(avconvert --source "$SRC" --preset "$AV_PRESET" --output "$WORK/sdr.mov" --replace 2>&1); then
+    echo "$AVLOG" >&2
+    die "avconvert failed on $SRC"
+  fi
   IN="$WORK/sdr.mov"
 fi
 
