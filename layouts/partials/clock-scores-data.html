@@ -6,4 +6,4 @@
        /clock/compose/ (clock-compose.js) — never in the global bundle. See
        CLAUDE.md-adjacent design notes in todo_clock.txt: "Do not load score
        data globally." */ -}}
-<script type="application/json" id="clock-scores-data">{{ site.Data.clock_scores | jsonify | safeJS }}</script>
+<script type="application/json" id="clock-scores-data">{{ hugo.Data.clock_scores | jsonify | safeJS }}</script>

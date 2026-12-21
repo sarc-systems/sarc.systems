@@ -2,7 +2,7 @@
        editorial quote collection (not part of the Library; see CLAUDE.md
        § Homepage quote). Runs once per build via partialCached from head.html,
        regardless of page. */ -}}
-{{- $quotes := site.Data.homepage_quotes | default slice -}}
+{{- $quotes := hugo.Data.homepage_quotes | default slice -}}
 {{- $ids := slice -}}
 {{- $texts := slice -}}
 {{- range $i, $q := $quotes -}}

@@ -81,7 +81,7 @@
        already global) remain the single source of truth for rotation ORDER;
        this just resolves each token's official published name for the
        palette overview and selected-color readout. */ -}}
-<script type="application/json" id="clock-compose-colorplan-data">{{ site.Data.colorplan.colors | jsonify | safeJS }}</script>
+<script type="application/json" id="clock-compose-colorplan-data">{{ hugo.Data.colorplan.colors | jsonify | safeJS }}</script>
 {{ end }}
 
 {{ define "scripts" }}

@@ -10,7 +10,7 @@
        homepage-quote.js reads the embedded JSON below (no fetch) and
        replaces this fallback — via an inline, non-deferred script so it runs
        as the parser reaches this point, before the fallback quote has a
-       chance to visibly paint. Context: unused (reads site.Data directly via
+       chance to visibly paint. Context: unused (reads hugo.Data directly via
        the two sub-partials below). */ -}}
 {{- $quotes := partial "homepage-quotes-resolve.html" . -}}
 {{- with $quotes -}}

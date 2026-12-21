@@ -13,7 +13,7 @@
        library_url, link_target. No context needed.
        Call: {{ partial "homepage-quotes-resolve.html" . }} */ -}}
 {{- $out := slice -}}
-{{- range site.Data.homepage_quotes -}}
+{{- range hugo.Data.homepage_quotes -}}
   {{- $q := . -}}
   {{- if ne $q.enabled false -}}
     {{- $libURL := "" }}{{ $libType := "" -}}
