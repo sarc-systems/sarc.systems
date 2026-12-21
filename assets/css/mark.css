@@ -21,8 +21,10 @@
   max-width: 40rem;
   margin-inline: auto;
   padding-inline: clamp(1.2rem, 5vw, 3rem);
-  /* A touch of blur softens edges the darken-blend leaves slightly aliased. */
-  filter: blur(0.5px);
+  /* No CSS filter here: a filter on this container wraps the blended,
+     transforming rows in one filtered compositing layer, which iOS WebKit
+     renders with stray magenta edge lines (uninitialised layer pixels) as
+     letters turn past the SVG box. */
 }
 .mark-svg {
   display: block;

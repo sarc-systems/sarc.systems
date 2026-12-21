@@ -23,8 +23,10 @@
      .clock-svg--accent  — bottom. Coloured with --clock-accent-ink (the
                             NEXT theme in rotation, set by clock-theme.js —
                             a genuine palette colour, not an invented one),
-                            offset a couple of physical pixels and very
-                            slightly blurred.
+                            offset a couple of physical pixels. Never
+                            blurred with a CSS filter: a filter on this
+                            layer makes iOS WebKit paint stray magenta edge
+                            lines (see the same fix on .mark in mark.css).
      .clock-svg--ink      — top. The primary, crisp, currentColor layer
                             (unchanged from before this pass). Blends against
                             the accent layer with `multiply` — where the two
@@ -86,18 +88,15 @@
   color: var(--clock-accent-ink, var(--gray-1));
   opacity: var(--clock-accent-opacity, 0.8);
   transform: translate(var(--clock-accent-offset-x), var(--clock-accent-offset-y));
-  filter: blur(var(--clock-accent-blur));
   pointer-events: none;
 }
 .clock-svg--compact.clock-svg--accent {
   --clock-accent-offset-x: 0.6px;
   --clock-accent-offset-y: 0.4px;
-  --clock-accent-blur: 0.25px;
 }
 .clock-svg--large.clock-svg--accent {
   --clock-accent-offset-x: 2px;
   --clock-accent-offset-y: 1.25px;
-  --clock-accent-blur: 0.6px;
 }
 
 /* Primary ink layer overprints the accent layer beneath it. */
