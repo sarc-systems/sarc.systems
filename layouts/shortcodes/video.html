@@ -1,0 +1,52 @@
+{{- /* Self-hosted video — native <video>, no JS, preload="none".
+
+  The MP4 lives on the SARC media CDN (params.mediaURL — Bunny.net), never in
+  the repo; the poster JPEG lives in the post bundle. Both are produced by
+  `make video` (scripts/publish-video.sh), which prints this line ready to
+  paste. Width/height come from the poster (same frame size as the video), so
+  the player reserves its space before anything loads.
+
+  Usage:
+    {{< video src="journal/2026/my-entry/first-light.3f9c0a1b2d.mp4"
+              poster="first-light-poster.jpg"
+              title="First light on the SARC-100"
+              caption="Optional caption, **markdown** allowed." >}}
+    class="wide" | "full" extends past the text column, as with `figure`.
+    Portrait (phone-held) video is drawn narrower so it fits on screen.
+*/ -}}
+{{- $src := .Get "src" -}}
+{{- if not $src }}{{ errorf "video shortcode: missing src (%s)" .Position }}{{ end -}}
+{{- $url := $src -}}
+{{- if not (strings.HasPrefix $src "https://") -}}
+  {{- $base := site.Params.mediaURL -}}
+  {{- if not $base }}{{ errorf "video shortcode: params.mediaURL is not set in hugo.toml (%s)" .Position }}{{ end -}}
+  {{- $url = printf "%s/%s" (strings.TrimSuffix "/" $base) (strings.TrimPrefix "/" $src) -}}
+{{- end -}}
+{{- $title := .Get "title" -}}
+{{- if not $title }}{{ errorf "video shortcode: missing title (accessible name) (%s)" .Position }}{{ end -}}
+{{- $caption := .Get "caption" -}}
+{{- $class := .Get "class" -}}
+{{- $posterName := .Get "poster" -}}
+{{- $poster := "" -}}
+{{- $w := .Get "width" -}}
+{{- $h := .Get "height" -}}
+{{- with $posterName -}}
+  {{- $res := $.Page.Resources.GetMatch . -}}
+  {{- if not $res }}{{ errorf "video shortcode: poster %q not found in the page bundle (%s)" . $.Position }}{{ end -}}
+  {{- $w = $res.Width -}}
+  {{- $h = $res.Height -}}
+  {{- $poster = $res.RelPermalink -}}
+  {{- if gt $res.Width 1600 }}{{ $poster = ($res.Resize "1600x q82").RelPermalink }}{{ end -}}
+{{- end -}}
+{{- if not (and $w $h) }}{{ errorf "video shortcode: give a poster (preferred) or width= and height= (%s)" .Position }}{{ end -}}
+{{- $portrait := gt (int $h) (int $w) -}}
+<figure class="figure video-figure{{ if $portrait }} video-portrait{{ end }}{{ with $class }} figure-{{ . }}{{ end }}">
+  <video controls preload="none" playsinline
+         width="{{ $w }}" height="{{ $h }}"
+         {{- with $poster }} poster="{{ . }}"{{ end }}
+         aria-label="{{ $title }}">
+    <source src="{{ $url }}" type="video/mp4">
+    <a href="{{ $url }}">Download video: {{ $title }} (MP4)</a>
+  </video>
+  {{- with $caption }}<figcaption>{{ . | markdownify }}</figcaption>{{ end -}}
+</figure>

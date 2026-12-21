@@ -131,6 +131,9 @@ timeout = "60s"
   ogImage = ""
   youtube = "https://www.youtube.com/@SARC-systems"
   github = "https://github.com/sarc-systems"
+  # Self-hosted video (Bunny.net CDN, storage zone sarc-media). Video files
+  # never enter the repo — see CLAUDE.md § Video and `make video`.
+  mediaURL = "https://media.sarc.systems/"
 
 # ---------------------------------------------------------------------------
 # Related content — auto-generated "Related entries" by shared taxonomy.

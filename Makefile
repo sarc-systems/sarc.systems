@@ -3,7 +3,7 @@
 
 HUGO ?= hugo
 
-.PHONY: dev build check new-post deploy clean colorplan mark library-image-audit library-structural-report library-covers test-clock clock-pattern-events clock-scores-validate clock-compose-test clock-compose
+.PHONY: dev build check new-post video deploy clean colorplan mark library-image-audit library-structural-report library-covers test-clock clock-pattern-events clock-scores-validate clock-compose-test clock-compose
 
 ## dev — local server with drafts and future-dated posts
 dev:
@@ -53,6 +53,8 @@ check: build test-clock clock-scores-validate clock-compose-test
 	@test -f public/clock/index.html  || { echo "FAIL: no clock page"; exit 1; }
 	@# Flag any relref/ref failures Hugo left in the HTML, plus obvious broken hrefs.
 	@! grep -rl "ZgotmplZ\|HAHAHUGO" public >/dev/null 2>&1 || { echo "FAIL: template error markers in output"; exit 1; }
+	@# Video belongs on media.sarc.systems (make video), never in the repo or the Pages build.
+	@! find content static assets -type f \( -iname '*.mp4' -o -iname '*.mov' -o -iname '*.m4v' -o -iname '*.webm' \) 2>/dev/null | grep . || { echo "FAIL: video files above must go through 'make video', not the repo"; exit 1; }
 	@echo "OK: build and basic checks passed"
 
 ## new-post — scaffold a journal entry bundle from the archetype
@@ -61,6 +63,14 @@ new-post:
 	@test -n "$(SLUG)" || { echo "usage: make new-post SLUG=my-entry [YEAR=2026]"; exit 1; }
 	$(HUGO) new "journal/$(or $(YEAR),$(shell date +%Y))/$(SLUG)/index.md"
 	@echo "==> edit content/journal/$(or $(YEAR),$(shell date +%Y))/$(SLUG)/index.md"
+
+## video — encode a phone video for the web (H.264, HDR->SDR, ALL metadata
+## incl. GPS stripped), upload it to media.sarc.systems (Bunny.net; key from
+## macOS Keychain), write a poster into the bundle, print the shortcode.
+## The MP4 never enters the repo. Requires: ffmpeg.
+## usage: make video SRC=~/Desktop/IMG_1234.MOV POST=content/journal/2026/my-entry [NAME=first-light] [AUDIO=0] [POSTER_AT=2.5]
+video:
+	@AUDIO="$(AUDIO)" POSTER_AT="$(POSTER_AT)" scripts/publish-video.sh "$(SRC)" "$(POST)" "$(NAME)"
 
 ## deploy — validate locally, then push main to publish. GitHub Actions builds
 ## and deploys to GitHub Pages (.github/workflows/deploy.yml). Deploy from main.

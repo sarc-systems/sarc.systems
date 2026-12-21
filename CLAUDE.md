@@ -114,6 +114,38 @@ optional revision note.
   via Hugo image processing, width/height attributes, lazy loading. Figures
   may extend wider than the text column when appropriate.
 - `audio` — native `<audio controls>`, no JS player library, `preload="none"`.
+- `video` — self-hosted video: native `<video controls preload="none"
+  playsinline>`, no JS, poster from the bundle (which also supplies
+  width/height), required `title` (accessible name), optional caption and
+  `class="wide|full"`. Portrait clips render narrower. Never hand-written —
+  `make video` prints the line to paste. See Video below.
+
+## Video
+
+Self-hosted journal video lives on **Bunny.net**, served from
+`https://media.sarc.systems` (`params.mediaURL` in `hugo.toml`; storage zone
+`sarc-media`, storage API host `la.storage.bunnycdn.com`; CNAME in Fastmail
+DNS → `sarc-media.b-cdn.net`). **Video files never enter the repo** — git
+history is permanent and Pages caps at 1 GB. `.gitignore` excludes video
+extensions and `make check` fails if one appears under `content/`, `static/`
+or `assets/`.
+
+`make video SRC=<file> POST=content/journal/<year>/<slug> [NAME=…] [AUDIO=0]
+[POSTER_AT=<s>]` (`scripts/publish-video.sh`): encodes H.264/AAC MP4, long
+side ≤ 1920, `+faststart`; HDR (iPhone HLG/PQ) is tone-mapped to SDR by
+Apple's own export (`avconvert`, Preset1920x1080 — chosen over ffmpeg's
+tonemap because it matches how the clip looks in Photos); strips
+**all** metadata (GPS location, device, creation time) and refuses to upload
+if Apple/location metadata survives; uploads to `<post path>/<name>.<id>.mp4`;
+writes `<name>-poster.jpg` into the bundle; prints the shortcode. `<id>`
+hashes the source file plus the encode settings, so re-runs are no-ops and a
+URL never changes content (the CDN caches for 30 days). Source clips: export
+from Photos with File → Export → Export Unmodified Original.
+
+The upload key is the storage zone's read-write password in the macOS
+Keychain (service `bunny-sarc-media`, account `sarc`) — never in the repo,
+never printed, never on a command line. Store or rotate it with
+`security add-generic-password -U -s bunny-sarc-media -a sarc -w "$(pbpaste)"`.
 
 ## Navigation
 
@@ -373,7 +405,7 @@ in the repo — deploy credentials live outside it.
 
 Minimal JS, minimal external requests. No autoplay media. No cookie banner
 (nothing to consent to — see Analytics below). YouTube via click-to-load
-facade. Optimized images via Hugo image processing.
+facade. Self-hosted video loads nothing until played (`preload="none"`). Optimized images via Hugo image processing.
 
 ## Analytics
 

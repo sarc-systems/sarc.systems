@@ -15,6 +15,17 @@ deploy.env
 # publishable rights basis (e.g. `archival`) and is meant to ship. See
 # CLAUDE.md § Library.
 
+# Video never enters the repo: it lives on media.sarc.systems (Bunny.net),
+# uploaded by `make video`. Only poster JPEGs go in page bundles.
+# /video/ is the local inbox for source clips exported from Photos.
+/video/
+*.mp4
+*.MP4
+*.mov
+*.MOV
+*.m4v
+*.webm
+
 # OS / editor cruft
 .DS_Store
 *.swp

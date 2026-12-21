@@ -207,6 +207,16 @@
   .yt-thumb { transition: none; }
 }
 
+/* --- Self-hosted video (native <video>, media CDN) ----------------------- */
+.video-figure video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--black);
+}
+/* Portrait phone video: narrower, so the full frame fits on a screen. */
+.video-portrait video { max-width: min(100%, 24rem, 50vh); }
+
 /* --- Audio --------------------------------------------------------------- */
 .audio-figure { margin: 1.8rem 0; max-width: var(--measure); }
 .audio-title {
