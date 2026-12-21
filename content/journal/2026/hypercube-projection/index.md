@@ -7,32 +7,37 @@ topics: []
 projects: []
 series: []                   # optional
 youtube: ""                  # optional video URL
-image: ""                    # optional featured image (bundle-relative)
+image: "hypercube-lead.jpg"   # lead image + journal index thumbnail
+image_alt: "Wireframe projection of a hypercube traced in cyan on an oscilloscope screen"
 lastmod:                     # optional, when meaningfully updated
 revision_note: ""            # optional, human-readable note about updates
 draft: true
 ---
 
-{{< video src="journal/2026/hypercube-projection/hypercube-0971.25b3ffc9d0.mp4" poster="hypercube-0971-poster.jpg" title="Oscilloscope tracing a closed octagonal figure" >}}
+{{< figure src="hypercube-serge-patch.jpg" alt="Serge modular synthesizer patched with orange cables, an oscilloscope on the shelf below" >}}
 
-{{< video src="journal/2026/hypercube-projection/hypercube-0974.c148a370a5.mp4" poster="hypercube-0974-poster.jpg" title="Oscilloscope tracing a square" >}}
+{{< figure src="hypercube-scope-square.jpg" alt="Tektronix oscilloscope tracing a square on its graticule" >}}
 
-{{< video src="journal/2026/hypercube-projection/hypercube-0975.bc2653690b.mp4" poster="hypercube-0975-poster.jpg" title="Rounded square wave on the oscilloscope" >}}
+{{< video src="journal/2026/hypercube-projection/hypercube-0971.25b3ffc9d0.mp4" poster="hypercube-0971-poster.jpg" title="Oscilloscope tracing a closed octagonal figure" caption="from slow to fast to slow on both slews" >}}
 
-{{< video src="journal/2026/hypercube-projection/hypercube-0976.861938ef55.mp4" poster="hypercube-0976-poster.jpg" title="Pairs of horizontal and vertical line segments on the oscilloscope" >}}
+{{< video src="journal/2026/hypercube-projection/hypercube-0974.c148a370a5.mp4" poster="hypercube-0974-poster.jpg" title="Oscilloscope tracing a square" caption="using the 4-stage counter to modulate dwell time of the clock oscillator" >}}
 
-{{< video src="journal/2026/hypercube-projection/hypercube-0977.7b7a86e02d.mp4" poster="hypercube-0977-poster.jpg" title="Composite waveform on the oscilloscope" >}}
+{{< video src="journal/2026/hypercube-projection/hypercube-0975.bc2653690b.mp4" poster="hypercube-0975-poster.jpg" title="Rounded square wave on the oscilloscope" caption="one of the quadrature outputs as slew changes from fast to slow" >}}
+
+{{< video src="journal/2026/hypercube-projection/hypercube-0976.861938ef55.mp4" poster="hypercube-0976-poster.jpg" title="Pairs of horizontal and vertical line segments on the oscilloscope" caption="cross-feedback and overshoot. all of these patterns were created with a single knob turn (slew time)." >}}
+
+{{< video src="journal/2026/hypercube-projection/hypercube-0977.7b7a86e02d.mp4" poster="hypercube-0977-poster.jpg" title="Composite waveform on the oscilloscope" caption="cross-feedback and overshoot, as above. one quadrature output vs time." >}}
 
 {{< figure src="hypercube-cube-face.jpg" alt="Oscilloscope screen showing a cube in near-frontal projection, its front and back faces offset into a thick square frame" >}}
 
-{{< video src="journal/2026/hypercube-projection/hypercube-0979.400fc0626b.mp4" poster="hypercube-0979-poster.jpg" title="Line segments forming a partial grid on the oscilloscope" >}}
+{{< video src="journal/2026/hypercube-projection/hypercube-0979.400fc0626b.mp4" poster="hypercube-0979-poster.jpg" title="Line segments forming a partial grid on the oscilloscope" caption="processing sine waves tuned to harmonic relationship with the clock oscillator." >}}
 
-{{< figure src="hypercube-two-squares.jpg" alt="Oscilloscope screen showing two overlapping, skewed squares joined by lines" >}}
+{{< figure src="hypercube-two-squares.jpg" alt="Oscilloscope screen showing two overlapping, skewed squares joined by lines" caption="first naïve attempt at a cube. i extended the 2-bit counter to 3-bits." >}}
 
-{{< video src="journal/2026/hypercube-projection/hypercube-0982.2e777c8284.mp4" poster="hypercube-0982-poster.jpg" title="A single bright spot near the center of the oscilloscope screen" >}}
+{{< video src="journal/2026/hypercube-projection/hypercube-0982.2e777c8284.mp4" poster="hypercube-0982-poster.jpg" title="Cubic projection on the oscilloscope as its slew is modulated" caption="modulating the slew of a cubic projection. the Z-axis used clock divided by 7." >}}
 
-{{< video src="journal/2026/hypercube-projection/hypercube-0984.f537ccfb25.mp4" poster="hypercube-0984-poster.jpg" title="A bright spot on the oscilloscope screen" >}}
+{{< video src="journal/2026/hypercube-projection/hypercube-0984.f537ccfb25.mp4" poster="hypercube-0984-poster.jpg" title="Hypercubic projection on the oscilloscope as its slew is modulated into overshoot" caption="modulating the slew of a hypercubic projection, including up into overshoot. the W-axis used clock divided by 8 — not a relative prime — which is why some edges are missing." >}}
 
-{{< video src="journal/2026/hypercube-projection/hypercube-0985.f1245fda6c.mp4" poster="hypercube-0985-poster.jpg" title="A point extended into a line, a square, then a cube" >}}
+{{< video src="journal/2026/hypercube-projection/hypercube-0985.f1245fda6c.mp4" poster="hypercube-0985-poster.jpg" title="A point extended into a line, a square, then a cube" caption="dimensionality" >}}
 
-{{< video src="journal/2026/hypercube-projection/hypercube-0986.9e18f6dc94.mp4" poster="hypercube-0986-poster.jpg" title="Wireframe hypercube projection on the oscilloscope" >}}
+{{< video src="journal/2026/hypercube-projection/hypercube-0986.9e18f6dc94.mp4" poster="hypercube-0986-poster.jpg" title="Wireframe hypercube projection on the oscilloscope" caption="overshoot and effects of clock frequency" >}}
