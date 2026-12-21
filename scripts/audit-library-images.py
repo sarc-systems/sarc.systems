@@ -63,6 +63,13 @@ PLATFORM_NAMES = {
 }
 
 IMAGE_EXT_RE = re.compile(r"\.(jpg|jpeg|png|webp|gif)(\?.*)?$", re.IGNORECASE)
+# A Wikipedia/Wikimedia `File:` URL ends in an image extension but is the
+# file's DESCRIPTION page — the contextual source the rules ask for — not a
+# raw image. Same exception as library-validate.html's own check.
+WIKI_FILE_PAGE_RE = re.compile(r"wiki(pedia|media)\.org/wiki/File:")
+# An `images:` item written as a one-line flow mapping — not parsed here (see
+# PARSER LIMITATION above); reported as unaudited rather than skipped silently.
+FLOW_IMAGE_RE = re.compile(r"^\s*-\s*\{\s*file:")
 BARE_HOMEPAGE_RE = re.compile(r"^https?://[^/]+/?$")
 ABS_URL_RE = re.compile(r"^https?://")
 
@@ -232,7 +239,7 @@ def audit_image(entry_path, im, img_rights_vocab, img_use_vocab):
             errors.append(f"source is a Google URL: {src!r}")
         elif BARE_HOMEPAGE_RE.match(src):
             errors.append(f"source is a bare homepage: {src!r}")
-        elif IMAGE_EXT_RE.search(src):
+        elif IMAGE_EXT_RE.search(src) and not WIKI_FILE_PAGE_RE.search(src):
             warnings.append(f"source is a raw image file, not a contextual page: {src!r}")
 
     status = im.get("rights_status", "")
@@ -293,8 +300,12 @@ def main():
             if src:
                 source_tally[src] = source_tally.get(src, 0) + 1
 
+    unaudited = []
     for md, lines, entry_id in entries:
         images = parse_images(lines)
+        n_flow = sum(1 for ln in lines if FLOW_IMAGE_RE.match(ln))
+        if n_flow:
+            unaudited.append((entry_id, n_flow))
 
         for im in images:
             total_images += 1
@@ -346,6 +357,12 @@ def main():
           f"(a single image can trigger more than one warning category, so "
           f"this total will not equal the count of images with warnings)",
           file=sys.stderr)
+    if unaudited:
+        print(f"{sum(n for _, n in unaudited)} images NOT audited — written as one-line flow "
+              f"mappings this parser can't read (the Hugo build validator still checks them):",
+              file=sys.stderr)
+        for entry_id, n in unaudited:
+            print(f"  - {entry_id} ({n})", file=sys.stderr)
     if needs_research:
         print(f"{len(needs_research)} images still need manual research:", file=sys.stderr)
         for r in needs_research:
