@@ -24,6 +24,27 @@
 {{- $publicType := index $pt.typeOf $type -}}
 
 {{- $typeLabel := "" -}}{{ range $lib.types }}{{ if eq .type $type }}{{ $typeLabel = .label }}{{ end }}{{ end -}}
+{{- /* Search (library-filter.js): the client reads the text this row
+       already shows (title, kicker, annotation, subjects) plus
+       data-search-extra — searchable fields that are NOT shown in the row:
+       full type + public type labels (the kicker hides them for people),
+       sort_title, alternate_titles, a manual's models/manufacturer/
+       publisher, and the names of related people/groups/organizations
+       ("associated names"). Raw text; the client normalizes case,
+       diacritics and punctuation. */ -}}
+{{- $searchExtra := slice $typeLabel -}}
+{{- range $lib.public_types }}{{ if eq .public_type $publicType }}{{ $searchExtra = $searchExtra | append .label }}{{ end }}{{ end -}}
+{{- with $page.Params.sort_title }}{{ $searchExtra = $searchExtra | append . }}{{ end -}}
+{{- range (slice "alternate_titles" "models") -}}
+  {{- with index $page.Params . }}{{ if reflect.IsSlice . }}{{ range . }}{{ $searchExtra = $searchExtra | append (string .) }}{{ end }}{{ else }}{{ $searchExtra = $searchExtra | append (string .) }}{{ end }}{{ end -}}
+{{- end -}}
+{{- with $page.Params.manufacturer }}{{ $searchExtra = $searchExtra | append (string .) }}{{ end -}}
+{{- with $page.Params.publisher }}{{ $searchExtra = $searchExtra | append (string .) }}{{ end -}}
+{{- range $page.Params.related -}}
+  {{- with .ref }}{{ with (where site.RegularPages "Params.library.id" .) }}{{ with index . 0 -}}
+    {{- if in (slice "person" "group" "organization") (index $pt.typeOf .Params.library.type) }}{{ $searchExtra = $searchExtra | append .Title }}{{ end -}}
+  {{- end }}{{ end }}{{ end -}}
+{{- end -}}
 {{- /* Person/Group entries: the title already reads as the name — the type
        badge (PERSON/GROUP) adds nothing here, unlike RELEASE, COMPOSITION,
        etc. Suppressed only in this catalog-list kicker, not on the single
@@ -65,7 +86,7 @@
   {{- end -}}
   {{- $preview = partial "library-map-preview.html" $id -}}
 {{- end -}}
-<li class="library-record{{ if $thumb.has }} has-thumb{{ end }}{{ if $collColor }} has-collection-color{{ end }}" data-library-id="{{ $id }}" data-type="{{ $publicType }}" data-subjects="{{ delimit $subs " " }}" data-shelves="{{ delimit $shelves " " }}" data-has-image="{{ if $thumb.has }}true{{ else }}false{{ end }}"{{ with $collColor }} style="--collection-color: var(--colorplan-{{ . }});"{{ end }}>
+<li class="library-record{{ if $thumb.has }} has-thumb{{ end }}{{ if $collColor }} has-collection-color{{ end }}" data-library-id="{{ $id }}" data-type="{{ $publicType }}" data-subjects="{{ delimit $subs " " }}" data-shelves="{{ delimit $shelves " " }}" data-has-image="{{ if $thumb.has }}true{{ else }}false{{ end }}" data-search-extra="{{ delimit (uniq ($searchExtra | complement (slice ""))) " · " }}"{{ with $collColor }} style="--collection-color: var(--colorplan-{{ . }});"{{ end }}>
   {{- with $thumb.has }}
   <a class="library-record-thumb{{ if $preview }} has-map-preview{{ end }}" href="{{ $page.RelPermalink }}{{ if $preview }}?view=map{{ end }}" tabindex="-1" aria-hidden="true">
     <img src="{{ $thumb.url }}" srcset="{{ $thumb.url }} 1x, {{ $thumb.url2x }} 2x"

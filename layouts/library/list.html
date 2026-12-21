@@ -39,6 +39,7 @@
   {{- if not $isRoot }}
   <div class="library-controls">
     {{ partial "library-view-switch.html" . }}
+    {{ partial "library-search.html" . }}
     {{ partial "library-filters.html" (dict "pages" $entries "coll" $coll) }}
   </div>
   {{- end }}

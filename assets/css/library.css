@@ -708,3 +708,73 @@
   vector-effect: non-scaling-stroke;
 }
 .library-map-preview__nodes circle { fill: var(--paper); fill-opacity: 0.85; }
+
+/* --- Search (library-search.html) ---------------------------------------
+   An index line rather than a search box: the label sits where the View
+   and Filter legends sit, the field is a single ink rule to write on (no
+   box, no rounded corners, no icon), set in the same mono metadata face.
+   The status line beneath reports matches in plain words. */
+.library-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.6rem;
+}
+.library-search-label {
+  width: 5.5rem;                      /* aligns with .rf-facet legend */
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gray-1);
+}
+.library-search-input {
+  flex: 1 1 14rem;
+  max-width: 28rem;
+  min-height: 2rem;
+  font-family: var(--font-mono);
+  font-size: var(--t-sm);
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--gray-2);
+  border-radius: 0;
+  padding: 0.2rem 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.library-search-input::placeholder { color: var(--gray-2); opacity: 1; }
+.library-search-input:focus { outline: none; border-bottom-color: var(--signal); }
+.library-search-input:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+/* The browser's own clear (×) duplicates the Clear button below. */
+.library-search-input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+/* Same treatment as the Filter's own .rf-clear. */
+.library-search-clear {
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gray-1);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  padding: 0.1em 0;
+  cursor: pointer;
+}
+.library-search-clear:hover { color: var(--signal); border-bottom-color: var(--signal); }
+.library-search-clear:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.library-search-status {
+  flex: 1 0 100%;
+  margin: 0;
+  padding-left: 6.1rem;              /* under the field, past the label */
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  color: var(--gray-1);
+}
+.library-search-status:empty { display: none; }
+@media (max-width: 34rem) {
+  .library-search-label { width: 100%; }
+  .library-search-input { font-size: 1rem; } /* >= 16px: no iOS zoom-on-focus */
+  .library-search-status { padding-left: 0; }
+}

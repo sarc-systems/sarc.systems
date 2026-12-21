@@ -306,6 +306,13 @@
   var currentCollectionId = "";
   var collectionColors = {};
   var sel = { type: [], subject: [], shelf: [] };
+  // Text search (?q=) is matched ONCE, by library-filter.js, against the
+  // Catalog rows' own text — this file never re-implements it. It receives
+  // the matching library ids (or null when no search is active) through
+  // the same library:filter-change event as Type/Subject/Shelf, and at
+  // startup from window.__libraryFilterDetail (library-filter.js runs
+  // first and dispatches before this file's listener exists).
+  var searchIds = null;
   var visible = {}; // id -> bool, the current filtered set
   var currentVB = { x: 0, y: 0, w: W, h: H };
   var selectedId = null; // the persistent selection — see module comment
@@ -330,7 +337,12 @@
     var shelfOk = sel.shelf.length === 0 || sel.shelf.some(function (s) {
       return (e.shelves || []).indexOf(s) !== -1;
     });
-    return typeOk && subjOk && shelfOk;
+    var searchOk = !searchIds || searchIds.has(e.library_id);
+    return typeOk && subjOk && shelfOk && searchOk;
+  }
+
+  function setSearchIds(detail) {
+    searchIds = detail && detail.ids ? new Set(detail.ids) : null;
   }
 
   function reduceMotion() {
@@ -346,6 +358,7 @@
     sel.subject = (params.get("subject") || "").split(",").filter(Boolean);
     sel.shelf = (params.get("shelf") || "").split(",").filter(Boolean);
     pendingSelectId = params.get("select") || null;
+    setSearchIds(window.__libraryFilterDetail);
   }
 
   // The one place that writes the `select` query param — every other piece
@@ -2768,6 +2781,7 @@
     sel.type = (ev.detail && ev.detail.type) || [];
     sel.subject = (ev.detail && ev.detail.subject) || [];
     sel.shelf = (ev.detail && ev.detail.shelf) || [];
+    setSearchIds(ev.detail);
     if (nodes.length) applyFilter();
   });
 

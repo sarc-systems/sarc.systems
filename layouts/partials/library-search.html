@@ -1,0 +1,15 @@
+{{- /* Text search within one Collection — an index line, not a search box:
+       a labelled rule in the same mono/uppercase register as the View and
+       Filter legends. Lives inside .library-controls, so like them it is
+       hidden without JS (Catalog stays the complete no-JS listing). All
+       matching is client-side in library-filter.js (?q= in the URL),
+       combined with Type/Subject/Shelf and shared by Catalog, Images and
+       Map. No form submission, no external service.
+       Call: {{ partial "library-search.html" . }} */ -}}
+<div class="library-search" role="search">
+  <label class="library-search-label" for="library-q">Search</label>
+  <input class="library-search-input" id="library-q" type="search" autocomplete="off" spellcheck="false"
+         placeholder="Title, name, subject, type" aria-describedby="library-search-status">
+  <button type="button" class="library-search-clear" hidden>Clear</button>
+  <p class="library-search-status" id="library-search-status" role="status" aria-live="polite"></p>
+</div>

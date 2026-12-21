@@ -154,6 +154,55 @@
   records = reorder(list, records);
   imageItems = reorder(imageIndex, imageItems);
 
+  // --- Text search (?q=) ------------------------------------------------------
+  // Matched here, once, against each Catalog row's own visible text (title,
+  // kicker — creators/type/year — annotation, subjects; never the access
+  // links' labels) plus its data-search-extra (fields the row doesn't show:
+  // type labels, sort/alternate titles, models, associated names; see
+  // library-record.html). The Images view matches by library id against the
+  // same text; library-map.js receives the matching ids in the
+  // library:filter-change event. Combines with Type/Subject/Shelf by AND;
+  // every word of the query must match (AND), each as a substring of the
+  // text either with or without its spaces, so "pdp10" finds "PDP-10" and
+  // "darcy" finds "D'Arcy". Case, diacritics ("Gödel" = "godel") and
+  // punctuation are normalized away on both sides.
+  var searchInput = document.getElementById("library-q");
+  var searchClear = document.querySelector(".library-search-clear");
+  var searchStatus = document.querySelector(".library-search-status");
+  var FOLD = { "ß": "ss", "æ": "ae", "œ": "oe", "ø": "o", "ł": "l", "đ": "d", "ð": "d", "þ": "th", "ı": "i" };
+  function normalize(str) {
+    return String(str || "")
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[ßæœøłđðþı]/g, function (c) { return FOLD[c]; })
+      .replace(/&/g, " and ")
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+  }
+  var searchText = {};
+  records.forEach(function (rec) {
+    var parts = [rec.dataset.searchExtra || ""];
+    rec.querySelectorAll(".library-record-title, .library-record-kicker, .library-record-annotation, .library-record-subjects")
+      .forEach(function (el) { parts.push(el.textContent); });
+    var spaced = normalize(parts.join(" "));
+    searchText[rec.dataset.libraryId] = { spaced: spaced, compact: spaced.replace(/ /g, "") };
+  });
+  var query = "";           // raw, as typed (what the URL and input show)
+  var queryTokens = [];     // normalized words
+  function setQuery(q) {
+    query = String(q || "").replace(/\s+/g, " ").replace(/^ /, "");
+    queryTokens = normalize(query).split(" ").filter(Boolean);
+  }
+  function matchesQuery(id) {
+    if (!queryTokens.length) return true;
+    var t = searchText[id];
+    if (!t) return false;
+    return queryTokens.every(function (w) {
+      return t.spaced.indexOf(w) !== -1 || t.compact.indexOf(w) !== -1;
+    });
+  }
+
   var chips = Array.prototype.slice.call(form.querySelectorAll(".rf-chip"));
   var clearBtn = form.querySelector(".rf-clear");
   var countEl = form.querySelector(".rf-count");
@@ -275,7 +324,8 @@
     return typeOk && subjOk && shelfOk;
   }
   function matchesDataset(ds) {
-    return matchesFields(ds.type || "", (ds.subjects || "").split(/\s+/).filter(Boolean), (ds.shelves || "").split(/\s+/).filter(Boolean));
+    return matchesFields(ds.type || "", (ds.subjects || "").split(/\s+/).filter(Boolean), (ds.shelves || "").split(/\s+/).filter(Boolean)) &&
+      matchesQuery(ds.libraryId);
   }
 
   // `fromNav` is true only when called right after fromURL() (initial load or
@@ -291,16 +341,29 @@
   // ordinary chip click never touches `open`, so it doesn't fight a visitor
   // who's already opened or closed the panel themselves mid-session.
   function apply(fromNav) {
-    var anyFilter = sel.type.length > 0 || sel.subject.length > 0 || sel.shelf.length > 0;
+    var anyFacet = sel.type.length > 0 || sel.subject.length > 0 || sel.shelf.length > 0;
+    var searching = queryTokens.length > 0;
+    var anyFilter = anyFacet || searching;
     if (allHead) allHead.textContent = anyFilter ? "Matching entries" : "All entries";
-    if (fromNav && "open" in form) form.open = anyFilter;
+    // Only a Type/Subject/Shelf filter opens the Filter panel; an active
+    // search is already visible in its own field.
+    if (fromNav && "open" in form) form.open = anyFacet;
 
     var shown = 0;
+    var matchedIds = [];
     records.forEach(function (rec) {
       var visible = matchesDataset(rec.dataset);
       rec.hidden = !visible;
-      if (visible) shown++;
+      if (visible) { shown++; matchedIds.push(rec.dataset.libraryId); }
     });
+    if (searchInput && searchInput.value !== query) searchInput.value = query;
+    if (searchClear) searchClear.hidden = !query;
+    if (searchStatus) {
+      var q = "\u201c" + query.trim() + "\u201d";
+      searchStatus.textContent = !searching ? ""
+        : shown === 0 ? "No entries match " + q + (anyFacet ? " with the current filters" : "")
+        : shown + (shown === 1 ? " entry matches " : " entries match ") + q + (anyFacet ? " with the current filters" : "");
+    }
     var emptyEl = ensureCatalogEmpty();
     if (emptyEl) emptyEl.hidden = shown !== 0 || view !== "catalog";
 
@@ -337,13 +400,21 @@
     // library-map.js listens for this to know which entries currently match —
     // it owns its own rendering entirely (see that file), so this is the only
     // coupling between the two: one event, not a shared internal API.
-    document.dispatchEvent(new CustomEvent("library:filter-change", {
-      detail: { view: view, type: sel.type.slice(), subject: sel.subject.slice(), shelf: sel.shelf.slice() }
-    }));
+    // `ids` is the matching library-id list while a text search is active
+    // (null otherwise) — library-map.js uses it rather than re-matching the
+    // query itself; kept on window too for its startup read.
+    var detail = { view: view, type: sel.type.slice(), subject: sel.subject.slice(), shelf: sel.shelf.slice(),
+      query: query.trim(), ids: searching ? matchedIds : null };
+    window.__libraryFilterDetail = detail;
+    document.dispatchEvent(new CustomEvent("library:filter-change", { detail: detail }));
   }
 
-  function toURL(push) {
+  // mode: true/"push" adds a history entry (a deliberate step: a chip, a
+  // View, Clear); "replace" rewrites the current one (typing in the search
+  // field — one entry per keystroke would make Back useless).
+  function toURL(mode) {
     var params = new URLSearchParams();
+    if (query.trim()) params.set("q", query.trim());
     if (sel.type.length) params.set("type", sel.type.join(","));
     if (sel.subject.length) params.set("subject", sel.subject.join(","));
     if (sel.shelf.length) params.set("shelf", sel.shelf.join(","));
@@ -363,7 +434,9 @@
     var currentSelect = new URLSearchParams(location.search).get("select");
     if (currentSelect) params.set("select", currentSelect);
     var qs = params.toString();
-    if (push) history.pushState(null, "", location.pathname + (qs ? "?" + qs : ""));
+    var url = location.pathname + (qs ? "?" + qs : "");
+    if (mode === "replace") history.replaceState(null, "", url);
+    else if (mode) history.pushState(null, "", url);
   }
   function fromURL() {
     var params = new URLSearchParams(location.search);
@@ -372,6 +445,7 @@
     sel.type = (params.get("type") || "").split(",").filter(function (v) { return valid.type[v]; });
     sel.subject = (params.get("subject") || "").split(",").filter(function (v) { return valid.subject[v]; });
     sel.shelf = (params.get("shelf") || "").split(",").filter(function (v) { return valid.shelf[v]; });
+    setQuery(searchInput ? params.get("q") || "" : "");
     setProjection(params.get("projection") || defaultProjectionId);
     // setView clamps to the effective View set, so an absent/invalid/
     // disallowed ?view= falls back to the Collection default here.
@@ -422,6 +496,32 @@
       apply(false);
     });
   });
+
+  if (searchInput) {
+    var searchTimer = null;
+    searchInput.addEventListener("input", function () {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(function () {
+        setQuery(searchInput.value);
+        toURL("replace");
+        apply(false);
+      }, 180);
+    });
+    searchInput.addEventListener("keydown", function (e) {
+      // Enter just commits immediately (no form to submit); Escape clears.
+      if (e.key === "Enter") { e.preventDefault(); clearTimeout(searchTimer); setQuery(searchInput.value); toURL("replace"); apply(false); }
+      if (e.key === "Escape" && searchInput.value) { e.preventDefault(); e.stopPropagation(); clearSearch(); }
+    });
+  }
+  function clearSearch() {
+    if (!searchInput) return;
+    setQuery("");
+    searchInput.value = "";
+    toURL(true);
+    apply(false);
+    searchInput.focus();
+  }
+  if (searchClear) searchClear.addEventListener("click", clearSearch);
 
   if (clearBtn) {
     clearBtn.addEventListener("click", function () {

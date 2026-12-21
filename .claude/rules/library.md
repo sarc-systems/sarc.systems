@@ -383,6 +383,20 @@ count. Without JS the whole catalog is visible and `.library-controls`
 the complete no-JS fallback. Records carry `data-type` / `data-subjects` /
 `data-library-id`.
 
+**Search** (`library-search.html`, inside `.library-controls`, so JS-only
+like View/Filter — Catalog stays the no-JS listing). Matched once, in
+`library-filter.js`, against each Catalog row's own visible text (title,
+kicker, annotation, subjects — never access-link labels) plus its
+`data-search-extra` (type/public-type labels, `sort_title`,
+`alternate_titles`, `models`, `manufacturer`, `publisher`, and the names of
+`related` people/groups/organizations). Case-, diacritic- and
+punctuation-insensitive; every word must match (AND), as a substring with or
+without spaces. ANDs with Type/Subject/Shelf; shared by Catalog, Images and
+Map (`library-map.js` receives the matching ids in `library:filter-change`
+and `window.__libraryFilterDetail` — it never re-implements matching).
+`?q=` in the URL (replaceState while typing); its own Clear and Escape;
+an `aria-live` status line under the field.
+
 **Catalog / Images / Map view switch.** A presentation toggle, not a second
 page or a gallery — it changes what's visible, never the underlying entry
 set. **Catalog** is the existing ruled records; **Images** shows only the
