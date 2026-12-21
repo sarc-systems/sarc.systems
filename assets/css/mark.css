@@ -6,7 +6,11 @@
   /* Pure black plate to match the mark's ground; blend mode drops any edge. */
   background: #000;
   color: var(--paper);
-  padding: clamp(2rem, 6vw, 4.5rem) 0 clamp(3rem, 7vw, 5.5rem);
+  /* Vertical rhythm follows the SHORTER of width and height, so a wide but
+     short laptop viewport (1280×720) doesn't get desktop-height whitespace
+     and the Journal can start near the fold; tall/narrow viewports (tablet,
+     phone portrait) resolve to the width term exactly as before. */
+  padding: clamp(2rem, min(6vw, 5vh), 4.5rem) 0 clamp(2.5rem, min(7vw, 6vh), 5.5rem);
 }
 
 /* The mark — masthead / institutional-plate scale. Substantial space, no
@@ -64,7 +68,7 @@
 /* Institutional name + statement, directly beneath the mark (no "Enter"). */
 .masthead-inst {
   max-width: var(--wrap);
-  margin: clamp(2.4rem, 6vw, 3.6rem) auto 0;
+  margin: clamp(2rem, min(6vw, 4.5vh), 3.6rem) auto 0;
   padding-inline: clamp(1.2rem, 5vw, 3rem);
   /* Centered under the mark above, which is itself a narrower centered
      column (see .mark) — text-align alone only centers inline content, so
