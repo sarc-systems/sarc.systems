@@ -655,3 +655,15 @@
      breakpoint instead of silently disagreeing with the Catalog thumbnail. */
   :root { --library-thumbnail-size: 104px; }
 }
+
+/* --- Library root: Collection-summary records ----------------------------
+   Entry count — metadata, in the same mono/xs register as the kicker above
+   the title (no badge, no pill). */
+.library-record-count {
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gray-1);
+  margin: 0.3rem 0 0;
+}

@@ -51,6 +51,18 @@
 {{- /* Shelf membership (docs/library-v2.md § 5) — data-shelves mirrors
        data-type/data-subjects exactly, read by the same client filter. */ -}}
 {{- $shelves := partial "library-entry-shelves.html" (dict "page" $page "coll" $coll) -}}
+{{- /* Collection-summary records (root only): the number of PUBLISHED
+       Entries in that Collection, gathered by exactly the same rule its own
+       Catalog uses (library-collect.html — explicit membership, drafts
+       never in a production build). */ -}}
+{{- $memberCount := -1 -}}
+{{- if eq $type "collection" -}}
+  {{- range hugo.Data.library.collections -}}
+    {{- if eq .id $id -}}
+      {{- $memberCount = len (partial "library-collect.html" (dict "ctx" $page "sectionPath" .source.section "collection" .id)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
 <li class="library-record{{ if $thumb.has }} has-thumb{{ end }}{{ if $collColor }} has-collection-color{{ end }}" data-library-id="{{ $id }}" data-type="{{ $publicType }}" data-subjects="{{ delimit $subs " " }}" data-shelves="{{ delimit $shelves " " }}" data-has-image="{{ if $thumb.has }}true{{ else }}false{{ end }}"{{ with $collColor }} style="--collection-color: var(--colorplan-{{ . }});"{{ end }}>
   {{- with $thumb.has }}
   <a class="library-record-thumb" href="{{ $page.RelPermalink }}" tabindex="-1" aria-hidden="true">
@@ -65,6 +77,9 @@
       {{- if $year }} <span class="dot" aria-hidden="true">·</span> {{ $year }}{{ end -}}
     </p>
     <p class="library-record-title"><a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a></p>
+    {{- if ge $memberCount 0 }}
+    <p class="library-record-count">{{ $memberCount }} {{ cond (eq $memberCount 1) "entry" "entries" }}</p>
+    {{- end }}
     {{- with $page.Params.summary }}<p class="library-record-annotation">{{ . }}</p>{{ end -}}
     {{- with $subLabels }}
     <p class="library-record-subjects">{{ range $i, $l := . }}{{ if $i }} <span class="dot" aria-hidden="true">·</span> {{ end }}{{ $l | upper }}{{ end }}</p>

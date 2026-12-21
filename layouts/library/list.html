@@ -30,12 +30,20 @@
     {{- with .Content }}<div class="page-intro">{{ . }}</div>{{ end }}
   </header>
 
+  {{- /* View/Filter controls belong to a Collection's own catalog. The root
+         lists only the handful of Collections themselves (Catalog-only, one
+         public type), where a Filter has nothing useful to narrow — so it
+         renders no controls at all, and library-filter.js (which needs
+         them) leaves the root's registry order untouched. */ -}}
+  {{- $isRoot := eq $coll.source.adapter "root" -}}
+  {{- if not $isRoot }}
   <div class="library-controls">
     {{ partial "library-view-switch.html" . }}
     {{ partial "library-filters.html" (dict "pages" $entries "coll" $coll) }}
   </div>
+  {{- end }}
 
-  <h2 class="library-all-head" id="all-entries">All entries</h2>
+  <h2 class="library-all-head" id="all-entries">{{ if $isRoot }}Collections{{ else }}All entries{{ end }}</h2>
   {{- with $entries }}
   <ul class="library-records" id="library-list"{{ with $coll.order }} data-order="{{ . }}"{{ end }}>
     {{ range . }}{{ partial "library-record.html" (dict "page" . "coll" $coll) }}{{ end }}
