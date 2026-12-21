@@ -3,7 +3,7 @@
 
 HUGO ?= hugo
 
-.PHONY: dev build check new-post video image deploy clean colorplan mark library-image-audit library-structural-report library-covers test-clock clock-pattern-events clock-scores-validate clock-compose-test clock-compose
+.PHONY: dev build check new-post video image deploy clean colorplan mark library-image-audit library-structural-report library-covers library-map-preview test-clock clock-pattern-events clock-scores-validate clock-compose-test clock-compose
 
 ## dev — local server with drafts and future-dated posts
 dev:
@@ -63,6 +63,8 @@ check: build test-clock clock-scores-validate clock-compose-test
 	@# Photos with GPS location must never be published (bundle images ship as-is). See `make image`.
 	@! find content static assets -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.tif' -o -iname '*.tiff' -o -iname '*.heic' \) -print0 | xargs -0 magick identify -format '%[EXIF:GPSLatitude]|%i\n' 2>/dev/null | grep -v '^|' | grep . || { echo "FAIL: images above carry GPS location — run them through 'make image'"; exit 1; }
 	@! find content static assets -type f \( -iname '*.mp4' -o -iname '*.mov' -o -iname '*.m4v' -o -iname '*.webm' \) 2>/dev/null | grep . || { echo "FAIL: video files above must go through 'make video', not the repo"; exit 1; }
+	@# The Library root's map preview is generated, committed data — warn (don't fail) when it lags the catalog.
+	@python3 scripts/generate-library-map-preview.py --check || echo "WARN: (non-fatal) regenerate with 'make library-map-preview'"
 	@echo "OK: build and basic checks passed"
 
 ## new-post — scaffold a journal entry bundle from the archetype
@@ -128,6 +130,14 @@ library-structural-report:
 ## pip install Pillow PyYAML.
 library-covers:
 	python3 scripts/generate-library-collection-covers.py
+
+## library-map-preview — regenerate the Library root's miniature References
+## relationship map (scripts/generate-library-map-preview.py ->
+## data/library/map_preview/references.json) from the freshly built
+## index.json: explicit creators/related edges only, deterministic layout.
+## Committed output; `make check` warns when it is out of date.
+library-map-preview: build
+	python3 scripts/generate-library-map-preview.py --collection references
 
 ## clean — remove build artifacts
 clean:

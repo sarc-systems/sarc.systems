@@ -667,3 +667,23 @@
   color: var(--gray-1);
   margin: 0.3rem 0 0;
 }
+/* Map preview (library-map-preview.html) — the real References graph in
+   warm-white hairlines over the Collection's own solid Colorplan cover, so
+   the cover keeps its colour identity and the preview reads as its
+   texture. Static; no motion, no interaction of its own. */
+.library-record-thumb.has-map-preview { position: relative; }
+.library-map-preview {
+  position: absolute;
+  inset: 1px;                     /* inside the image's 1px border */
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  pointer-events: none;
+}
+.library-map-preview__edges {
+  fill: none;
+  stroke: var(--paper);
+  stroke-opacity: 0.38;
+  stroke-width: 0.5px;
+  vector-effect: non-scaling-stroke;
+}
+.library-map-preview__nodes circle { fill: var(--paper); fill-opacity: 0.85; }

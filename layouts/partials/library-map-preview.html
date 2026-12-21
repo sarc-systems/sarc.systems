@@ -1,0 +1,40 @@
+{{- /* Miniature, static relationship-map preview — drawn over a Collection's
+       own solid Colorplan cover on the Library root (library-record.html),
+       so the root reveals that the References Map exists and what it looks
+       like without a second interactive graph. A design experiment:
+       switch off with `libraryMapPreview = false` in hugo.toml [params].
+
+       Data: data/library/map_preview/<collection>.json, GENERATED from the
+       Collection's own built index.json by
+       scripts/generate-library-map-preview.py (`make library-map-preview`)
+       — only explicit creators[].ref / related[].ref edges between
+       published members, the same edges the live Map draws. Nothing is
+       invented; `make check` warns when the file is out of date.
+
+       Decorative (aria-hidden): the record's own text — title, entry count
+       — is what carries meaning; Catalog remains the accessible listing.
+
+       Call: {{ partial "library-map-preview.html" "references" }}
+       Renders nothing when the toggle is off or no data exists. */ -}}
+{{- $id := . -}}
+{{- $on := site.Params.libraryMapPreview | default false -}}
+{{- $data := index (hugo.Data.library.map_preview | default dict) $id -}}
+{{- if and $on $data $data.nodes -}}
+{{- $n := $data.nodes -}}
+{{- $d := slice -}}
+{{- range $data.edges -}}
+  {{- /* JSON numbers arrive as float64; index needs ints. */ -}}
+  {{- $a := index $n (int (index . 0)) }}{{ $b := index $n (int (index . 1)) -}}
+  {{- $d = $d | append (printf "M%v %vL%v %v" (index $a 0) (index $a 1) (index $b 0) (index $b 1)) -}}
+{{- end -}}
+<svg class="library-map-preview" viewBox="0 0 {{ $data.size }} {{ $data.size }}" aria-hidden="true" focusable="false">
+  <path class="library-map-preview__edges" d="{{ delimit $d "" }}"/>
+  <g class="library-map-preview__nodes">
+  {{- range $n -}}
+    {{- /* Degree-scaled like the live Map (sqrt, clamped), in viewBox units. */ -}}
+    {{- $r := math.Min 15 (add 5 (mul 2.2 (math.Sqrt (index . 2)))) -}}
+    <circle cx="{{ index . 0 }}" cy="{{ index . 1 }}" r="{{ printf "%.1f" $r }}"/>
+  {{- end -}}
+  </g>
+</svg>
+{{- end -}}

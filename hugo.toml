@@ -140,6 +140,10 @@ timeout = "60s"
   # Self-hosted video (Bunny.net CDN, storage zone sarc-media). Video files
   # never enter the repo — see CLAUDE.md § Video and `make video`.
   mediaURL = "https://media.sarc.systems/"
+  # Library root: draw the References relationship-map miniature over its
+  # Forest cover (layouts/partials/library-map-preview.html). A design
+  # experiment under review — false restores the plain solid cover.
+  libraryMapPreview = true
 
 # ---------------------------------------------------------------------------
 # Related content — auto-generated "Related entries" by shared taxonomy.

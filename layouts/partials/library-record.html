@@ -54,20 +54,23 @@
 {{- /* Collection-summary records (root only): the number of PUBLISHED
        Entries in that Collection, gathered by exactly the same rule its own
        Catalog uses (library-collect.html — explicit membership, drafts
-       never in a production build). */ -}}
+       never in a production build), and its optional map preview. */ -}}
 {{- $memberCount := -1 -}}
+{{- $preview := "" -}}
 {{- if eq $type "collection" -}}
   {{- range hugo.Data.library.collections -}}
     {{- if eq .id $id -}}
       {{- $memberCount = len (partial "library-collect.html" (dict "ctx" $page "sectionPath" .source.section "collection" .id)) -}}
     {{- end -}}
   {{- end -}}
+  {{- $preview = partial "library-map-preview.html" $id -}}
 {{- end -}}
 <li class="library-record{{ if $thumb.has }} has-thumb{{ end }}{{ if $collColor }} has-collection-color{{ end }}" data-library-id="{{ $id }}" data-type="{{ $publicType }}" data-subjects="{{ delimit $subs " " }}" data-shelves="{{ delimit $shelves " " }}" data-has-image="{{ if $thumb.has }}true{{ else }}false{{ end }}"{{ with $collColor }} style="--collection-color: var(--colorplan-{{ . }});"{{ end }}>
   {{- with $thumb.has }}
-  <a class="library-record-thumb" href="{{ $page.RelPermalink }}" tabindex="-1" aria-hidden="true">
+  <a class="library-record-thumb{{ if $preview }} has-map-preview{{ end }}" href="{{ $page.RelPermalink }}{{ if $preview }}?view=map{{ end }}" tabindex="-1" aria-hidden="true">
     <img src="{{ $thumb.url }}" srcset="{{ $thumb.url }} 1x, {{ $thumb.url2x }} 2x"
          style="object-position: {{ $thumb.pos }}" alt="{{ $thumb.alt }}" width="240" height="240" loading="lazy" decoding="async">
+    {{- with $preview }}{{ . }}{{ end }}
   </a>
   {{- end }}
   <div class="library-record-body">
