@@ -45,7 +45,7 @@ Notice that our sequencer has two more rows available. We can use a row to alter
 
 With equal stage durations and matched slope times, we're generating a quadrature pair of waveforms with linear transitions. These could be used as audio or modulation sources.
 
-Let's look at one signal's waveform as the slew time changes.
+Let's look at one signal's waveform as the slew time changes. At very fast slew times, overshoot creates an interesting curved wave. Increasing slew makes a trapezoid, then a triangle.
 
 {{< video src="journal/2026/hypercube-projection/hypercube-0975.bc2653690b.mp4" poster="hypercube-0975-poster.jpg" title="Rounded square wave on the oscilloscope" caption="One of the quadrature outputs as slew changes from fast to slow" >}}
 
