@@ -16,9 +16,10 @@ subjects:
   - instruments
 
 images:
-  - file: "cover.jpg"
-    alt: "Title page of the Model 124A Lock-In Amplifier Instruction Manual, EG&G Instruments Corporation"
-    role: cover
+  - file: "block-diagram.jpg"
+    alt: "Functional block diagram of the Model 124A lock-in amplifier: signal channel (plug-in preamp, selective and intermediate amplifiers, synchronous detector, output amplifier) and reference channel (phase-locked oscillator, phase controls, sync and calibrator outputs)"
+    role: diagram
+    caption: "Figure 3-1, Model 124A functional block diagram."
     credit: "EG&G Instruments Corporation, from the Model 124A instruction manual"
     rights:
       status: unknown
