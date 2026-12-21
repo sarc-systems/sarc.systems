@@ -17,6 +17,22 @@
   {{- /* Visually hidden — document structure only, per the brief. */ -}}
   <h1 class="visually-hidden">{{ .Title }}</h1>
 
+  <div class="clock-sound-wrap">
+    {{- /* No visible words — icon only (a speaker, crossed out when off).
+           clock-audio.js swaps the icon and the visually-hidden label
+           together as sound state changes; this is just the pre-JS/initial
+           OFF state so there's no flash of missing content. */ -}}
+    {{- /* No integrity attribute here — clock-synth.js's loadToneSync loads
+           this via blocking XHR + eval (not a <script> tag), which SRI can't
+           attach to; see that file's own comment for why that's an
+           acceptable trade-off (same-origin, HTTPS, already
+           content-hashed in this fingerprinted URL). */ -}}
+    <button type="button" class="clock-sound-control" data-clock-sound data-state="off" aria-pressed="false"
+            data-tone-src="{{ $tone.RelPermalink }}">
+      {{ partial "icon.html" "volume-off" }}<span class="visually-hidden">Sound off</span>
+    </button>
+  </div>
+
   {{- /* Tiled — a repeating field of the same clock rather than one large
          centered instance, all driven by the exact same shared runtime so
          every tile always shows the identical state (clock-init.js
@@ -42,21 +58,6 @@
     {{- end }}
   </div>
 
-  <div class="clock-sound-wrap">
-    {{- /* No visible words — icon only (a speaker, crossed out when off).
-           clock-audio.js swaps the icon and the visually-hidden label
-           together as sound state changes; this is just the pre-JS/initial
-           OFF state so there's no flash of missing content. */ -}}
-    {{- /* No integrity attribute here — clock-synth.js's loadToneSync loads
-           this via blocking XHR + eval (not a <script> tag), which SRI can't
-           attach to; see that file's own comment for why that's an
-           acceptable trade-off (same-origin, HTTPS, already
-           content-hashed in this fingerprinted URL). */ -}}
-    <button type="button" class="clock-sound-control" data-clock-sound data-state="off" aria-pressed="false"
-            data-tone-src="{{ $tone.RelPermalink }}">
-      {{ partial "icon.html" "volume-off" }}<span class="visually-hidden">Sound off</span>
-    </button>
-  </div>
 </section>
 {{- /* Canonical pitch data — see clock-scores-data.html. Page-scoped: this is
        the ONLY page in production that loads it. */ -}}
