@@ -14,9 +14,9 @@ revision_note: ""            # optional, human-readable note about updates
 draft: true
 ---
 
-{{< figure src="hypercube-serge-patch.jpg" alt="Serge modular synthesizer patched with orange cables, an oscilloscope on the shelf below" >}}
+{{< figure src="hypercube-serge-patch.jpg" alt="Serge modular synthesizer patched with orange cables, an oscilloscope on the shelf below" caption="patch for a square in XY coordinates" >}}
 
-{{< figure src="hypercube-scope-square.jpg" alt="Tektronix oscilloscope tracing a square on its graticule" >}}
+{{< figure src="hypercube-scope-square.jpg" alt="Tektronix oscilloscope tracing a square on its graticule" caption="a clock oscillator, two slews and a 2-bit counter draw a square" >}}
 
 {{< video src="journal/2026/hypercube-projection/hypercube-0971.25b3ffc9d0.mp4" poster="hypercube-0971-poster.jpg" title="Oscilloscope tracing a closed octagonal figure" caption="from slow to fast to slow on both slews" >}}
 
@@ -24,13 +24,13 @@ draft: true
 
 {{< video src="journal/2026/hypercube-projection/hypercube-0975.bc2653690b.mp4" poster="hypercube-0975-poster.jpg" title="Rounded square wave on the oscilloscope" caption="one of the quadrature outputs as slew changes from fast to slow" >}}
 
-{{< video src="journal/2026/hypercube-projection/hypercube-0976.861938ef55.mp4" poster="hypercube-0976-poster.jpg" title="Pairs of horizontal and vertical line segments on the oscilloscope" caption="cross-feedback and overshoot. all of these patterns were created with a single knob turn (slew time)." >}}
+{{< video src="journal/2026/hypercube-projection/hypercube-0976.07a36020a7.mp4" poster="hypercube-0976-poster.jpg" title="Pairs of horizontal and vertical line segments on the oscilloscope" caption="cross-feedback and overshoot. all of these patterns were created with a single knob turn (slew time)." >}}
 
-{{< video src="journal/2026/hypercube-projection/hypercube-0977.7b7a86e02d.mp4" poster="hypercube-0977-poster.jpg" title="Composite waveform on the oscilloscope" caption="cross-feedback and overshoot, as above. one quadrature output vs time." >}}
+{{< video src="journal/2026/hypercube-projection/hypercube-0977.aefcb82760.mp4" poster="hypercube-0977-poster.jpg" title="Composite waveform on the oscilloscope" caption="cross-feedback and overshoot, as above. one quadrature output vs time." >}}
 
-{{< figure src="hypercube-cube-face.jpg" alt="Oscilloscope screen showing a cube in near-frontal projection, its front and back faces offset into a thick square frame" >}}
+{{< figure src="hypercube-cube-face.jpg" alt="Oscilloscope screen showing a cube in near-frontal projection, its front and back faces offset into a thick square frame" caption="extruding a square by modulating the slew times with high frequency content" >}}
 
-{{< video src="journal/2026/hypercube-projection/hypercube-0979.400fc0626b.mp4" poster="hypercube-0979-poster.jpg" title="Line segments forming a partial grid on the oscilloscope" caption="processing sine waves tuned to harmonic relationship with the clock oscillator." >}}
+{{< video src="journal/2026/hypercube-projection/hypercube-0979.400fc0626b.mp4" poster="hypercube-0979-poster.jpg" title="Line segments forming a partial grid on the oscilloscope" caption="processing sine waves tuned to harmonic relationship with the clock oscillator. the slew times are slowly changed throughout the video." >}}
 
 {{< figure src="hypercube-two-squares.jpg" alt="Oscilloscope screen showing two overlapping, skewed squares joined by lines" caption="first naïve attempt at a cube. i extended the 2-bit counter to 3-bits." >}}
 
