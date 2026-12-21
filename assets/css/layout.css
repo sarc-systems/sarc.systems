@@ -12,6 +12,17 @@
   border-bottom: 1px solid var(--rule);
   background: var(--paper);
 }
+/* Focus rings inside the header and footer. Their background follows the
+   clock theme (clock.css), which cycles through Colorplan colours, so the
+   site-wide --signal outline (base.css) could all but vanish (~1.1:1 on
+   claret). The theme's own foreground is chosen for contrast against that
+   same background, so it's the outline colour here; --signal remains the
+   fallback when no theme is set. */
+.site-header :focus-visible,
+.site-footer :focus-visible {
+  outline: 2px solid var(--clock-theme-fg, var(--signal));
+  outline-offset: 2px;
+}
 .site-header-inner {
   max-width: var(--wrap);
   margin-inline: auto;
