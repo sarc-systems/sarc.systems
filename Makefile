@@ -65,6 +65,8 @@ check: build test-clock clock-scores-validate clock-compose-test
 	@! find content static assets -type f \( -iname '*.mp4' -o -iname '*.mov' -o -iname '*.m4v' -o -iname '*.webm' \) 2>/dev/null | grep . || { echo "FAIL: video files above must go through 'make video', not the repo"; exit 1; }
 	@# The Library root's map preview is generated, committed data — warn (don't fail) when it lags the catalog.
 	@python3 scripts/generate-library-map-preview.py --check || echo "WARN: (non-fatal) regenerate with 'make library-map-preview'"
+	@# A clock theme with no authored score plays silent — warn (don't fail) when one is due within 14 days.
+	@node scripts/clock-scores-upcoming.js 14 || echo "WARN: (non-fatal) author it in /clock/compose/ (make clock-compose)"
 	@echo "OK: build and basic checks passed"
 
 ## new-post — scaffold a journal entry bundle from the archetype
