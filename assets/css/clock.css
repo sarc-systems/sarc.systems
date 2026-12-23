@@ -87,7 +87,16 @@
 .clock-svg--accent {
   color: var(--clock-accent-ink, var(--gray-1));
   opacity: var(--clock-accent-opacity, 0.8);
-  transform: translate(var(--clock-accent-offset-x), var(--clock-accent-offset-y));
+  /* The offset is screen-fixed: a large tile turns its whole rune stack
+     (--clock-tile-rotation, below), so the translate is wrapped in the
+     inverse turn to keep the misregistration pointing the same way on every
+     tile instead of rotating with it. rotate(-θ) translate(v) rotate(θ) is a
+     pure translate by v turned through -θ, so the layer still sits exactly
+     on the ink. The compact clock never sets the variable (0deg). */
+  transform:
+    rotate(calc(-1 * var(--clock-tile-rotation, 0deg)))
+    translate(var(--clock-accent-offset-x), var(--clock-accent-offset-y))
+    rotate(var(--clock-tile-rotation, 0deg));
   pointer-events: none;
 }
 .clock-svg--compact.clock-svg--accent {
